@@ -1,0 +1,70 @@
+<UserControl x:Class="Resonance.Views.VaultView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1000">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Text="Modified Vault" FontSize="32" FontWeight="Bold" />
+            <TextBlock Text="Backups of original beatmap audio. Use this to restore maps to their ranked-safe original files."
+                       Foreground="{StaticResource BrushTextMuted}"
+                       Margin="0,6,0,0" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="{StaticResource BrushSurface}" CornerRadius="12" Padding="16" Margin="0,0,0,16">
+            <DockPanel>
+                <StackPanel>
+                    <TextBlock x:Name="textviewVaultStatus"
+                               Text="{Binding StatusMessage}"
+                               Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock Text="Restore actions will be enabled in Phase 2 (after inject pipeline is added)."
+                               Foreground="{StaticResource BrushAccent2}"
+                               Margin="0,6,0,0" />
+                </StackPanel>
+                <Button x:Name="buttonRestoreAll"
+                        Content="Restore All (Phase 2)"
+                        DockPanel.Dock="Right"
+                        HorizontalAlignment="Right"
+                        IsEnabled="False" />
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Background="{StaticResource BrushSurface}" CornerRadius="12" Padding="8">
+            <ListBox x:Name="listboxModifiedTracks" ItemsSource="{Binding ModifiedTracks}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding FolderPath}" Foreground="{StaticResource BrushTextMuted}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Foreground="{StaticResource BrushAccent2}" FontSize="12">
+                                    <Run Text="Preset: " />
+                                    <Run Text="{Binding PresetName}" />
+                                    <Run Text="  •  " />
+                                    <Run Text="{Binding ModifiedUtc, StringFormat={}{0:g}}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Content="Restore"
+                                    IsEnabled="False"
+                                    VerticalAlignment="Center"
+                                    Margin="12,0,0,0" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </Grid>
+</UserControl>
