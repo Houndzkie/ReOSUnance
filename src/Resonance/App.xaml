@@ -24,6 +24,9 @@
             <DataTemplate DataType="{x:Type vm:VaultViewModel}">
                 <views:VaultView />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ListenViewModel}">
+                <views:ListenView />
+            </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

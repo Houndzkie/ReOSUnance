@@ -1,7 +1,11 @@
+﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Text;
-using System.Text.RegularExpressions;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Realms;
 using Resonance.Models;
 
 namespace Resonance.Services
@@ -16,51 +20,52 @@ namespace Resonance.Services
             public string CurrentFolder { get; set; } = string.Empty;
         }
 
-        private sealed class OsuFileInfo
+        public Task<List<Track>> ScanAsync(string songsPath, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
         {
-            public string FolderPath { get; set; } = string.Empty;
-            public string AudioFilename { get; set; } = string.Empty;
-            public string Title { get; set; } = string.Empty;
-            public string TitleUnicode { get; set; } = string.Empty;
-            public string Artist { get; set; } = string.Empty;
-            public string ArtistUnicode { get; set; } = string.Empty;
-            public string Creator { get; set; } = string.Empty;
-            public string Source { get; set; } = string.Empty;
-            public string Version { get; set; } = string.Empty;
-            public string BackgroundImage { get; set; } = string.Empty;
-            public int PreviewTimeMs { get; set; }
-            public double Bpm { get; set; }
+            // songsPath is the osu!lazer data folder (contains client.realm and files/).
+            return Task.Run(() => ScanInternal(songsPath, progress, cancellationToken), cancellationToken);
         }
 
-        public async Task<List<Track>> ScanAsync(string songsPath, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
+        private static List<Track> ScanInternal(string dataPath, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
         {
             List<Track> results = new List<Track>();
-            if (string.IsNullOrWhiteSpace(songsPath) || !Directory.Exists(songsPath))
+            if (string.IsNullOrWhiteSpace(dataPath) || !Directory.Exists(dataPath))
             {
                 return results;
             }
 
-            string[] directories = Directory.GetDirectories(songsPath);
-            int total = directories.Length;
-            int processed = 0;
-            object gate = new object();
+            string resolvedDataPath = AppPaths.ResolveLazerDataPath(dataPath);
+            string realmPath = Path.Combine(resolvedDataPath, "client.realm");
+            if (!File.Exists(realmPath))
+            {
+                return results;
+            }
 
-            // Process folders sequentially-ish but parse files per folder; keep it simple and safe.
-            foreach (string directory in directories)
+            string filesRoot = Path.Combine(resolvedDataPath, "files");
+
+            RealmConfiguration config = new RealmConfiguration(realmPath)
+            {
+                IsReadOnly = true,
+                IsDynamic = true
+            };
+
+            using Realm realm = Realm.GetInstance(config);
+            var sets = realm.DynamicApi.All("BeatmapSet");
+            var setList = sets.ToList();
+            int total = setList.Count;
+            int processed = 0;
+
+            foreach (var set in setList)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 processed++;
 
                 try
                 {
-                    List<OsuFileInfo> infos = await ParseFolderAsync(directory, cancellationToken);
-                    if (infos.Count > 0)
+                    Track? track = BuildTrackFromSet(set, filesRoot);
+                    if (track != null)
                     {
-                        IEnumerable<Track> grouped = GroupToTracks(infos);
-                        lock (gate)
-                        {
-                            results.AddRange(grouped);
-                        }
+                        results.Add(track);
                     }
                 }
                 catch (OperationCanceledException)
@@ -69,17 +74,17 @@ namespace Resonance.Services
                 }
                 catch
                 {
-                    // Ignore malformed folders and continue scanning.
+                    // Ignore malformed set and continue.
                 }
 
-                if (progress != null && (processed % 10 == 0 || processed == total))
+                if (progress != null && (processed % 25 == 0 || processed == total))
                 {
                     progress.Report(new ScanProgress
                     {
                         FoldersProcessed = processed,
                         TotalFolders = total,
                         TracksFound = results.Count,
-                        CurrentFolder = Path.GetFileName(directory) ?? directory
+                        CurrentFolder = processed.ToString(CultureInfo.InvariantCulture) + "/" + total.ToString(CultureInfo.InvariantCulture)
                     });
                 }
             }
@@ -90,35 +95,212 @@ namespace Resonance.Services
                 .ToList();
         }
 
-        private static async Task<List<OsuFileInfo>> ParseFolderAsync(string folderPath, CancellationToken cancellationToken)
+        private static Track? BuildTrackFromSet(dynamic set, string filesRoot)
         {
-            List<OsuFileInfo> list = new List<OsuFileInfo>();
-            string[] osuFiles = Directory.GetFiles(folderPath, "*.osu", SearchOption.TopDirectoryOnly);
-            foreach (string osuFile in osuFiles)
+            IList<IRealmObjectBase> beatmaps = GetObjectList(set, "Beatmaps");
+            if (beatmaps.Count == 0)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                OsuFileInfo? info = await ParseOsuFileAsync(osuFile, folderPath, cancellationToken);
-                if (info != null && !string.IsNullOrWhiteSpace(info.AudioFilename))
+                return null;
+            }
+
+            IList<IRealmObjectBase> files = GetObjectList(set, "Files");
+            Dictionary<string, string> fileMap = BuildFileMap(files, filesRoot);
+
+            IRealmObjectBase? representative = beatmaps.FirstOrDefault();
+            if (representative == null)
+            {
+                return null;
+            }
+
+            IRealmObjectBase? metadata = GetObject(representative, "Metadata");
+            string title = GetString(metadata, "Title");
+            string titleUnicode = GetString(metadata, "TitleUnicode");
+            string artist = GetString(metadata, "Artist");
+            string artistUnicode = GetString(metadata, "ArtistUnicode");
+            string source = GetString(metadata, "Source");
+            string audioFilename = GetString(metadata, "AudioFile");
+            string backgroundFilename = GetString(metadata, "BackgroundFile");
+            int previewTime = GetInt(metadata, "PreviewTime");
+
+            string creator = GetAuthorUsername(metadata);
+            if (string.IsNullOrWhiteSpace(creator))
+            {
+                // Fallback: try to read username from first beatmap's metadata author if present.
+                creator = string.Empty;
+            }
+
+            if (string.IsNullOrWhiteSpace(audioFilename))
+            {
+                // Some sets may have audio name on a different diff; search.
+                foreach (IRealmObjectBase b in beatmaps)
                 {
-                    list.Add(info);
+                    IRealmObjectBase? md = GetObject(b, "Metadata");
+                    string candidate = GetString(md, "AudioFile");
+                    if (!string.IsNullOrWhiteSpace(candidate))
+                    {
+                        audioFilename = candidate;
+                        if (string.IsNullOrWhiteSpace(title)) title = GetString(md, "Title");
+                        if (string.IsNullOrWhiteSpace(titleUnicode)) titleUnicode = GetString(md, "TitleUnicode");
+                        if (string.IsNullOrWhiteSpace(artist)) artist = GetString(md, "Artist");
+                        if (string.IsNullOrWhiteSpace(artistUnicode)) artistUnicode = GetString(md, "ArtistUnicode");
+                        if (string.IsNullOrWhiteSpace(backgroundFilename)) backgroundFilename = GetString(md, "BackgroundFile");
+                        if (previewTime <= 0) previewTime = GetInt(md, "PreviewTime");
+                        if (string.IsNullOrWhiteSpace(creator)) creator = GetAuthorUsername(md);
+                        break;
+                    }
                 }
             }
 
-            return list;
+            if (string.IsNullOrWhiteSpace(audioFilename))
+            {
+                return null;
+            }
+
+            if (!fileMap.TryGetValue(audioFilename, out string? audioFullPath) || string.IsNullOrWhiteSpace(audioFullPath) || !File.Exists(audioFullPath))
+            {
+                // Try case-insensitive match.
+                string? key = fileMap.Keys.FirstOrDefault(k => string.Equals(k, audioFilename, StringComparison.OrdinalIgnoreCase));
+                if (key == null || !fileMap.TryGetValue(key, out audioFullPath) || string.IsNullOrWhiteSpace(audioFullPath) || !File.Exists(audioFullPath))
+                {
+                    return null;
+                }
+            }
+
+            string backgroundFullPath = string.Empty;
+            if (!string.IsNullOrWhiteSpace(backgroundFilename) && fileMap.TryGetValue(backgroundFilename, out string? bgPath) && File.Exists(bgPath))
+            {
+                backgroundFullPath = bgPath;
+            }
+            else if (!string.IsNullOrWhiteSpace(backgroundFilename))
+            {
+                string? key = fileMap.Keys.FirstOrDefault(k => string.Equals(k, backgroundFilename, StringComparison.OrdinalIgnoreCase));
+                if (key != null && fileMap.TryGetValue(key, out string? bgPath2) && File.Exists(bgPath2))
+                {
+                    backgroundFullPath = bgPath2;
+                }
+            }
+
+            double bpm = 0;
+            foreach (IRealmObjectBase b in beatmaps)
+            {
+                double bBpm = GetDouble(b, "BPM");
+                if (bBpm > 0)
+                {
+                    bpm = bBpm;
+                    break;
+                }
+            }
+
+            List<string> difficulties = new List<string>();
+            foreach (IRealmObjectBase b in beatmaps)
+            {
+                string diff = GetString(b, "DifficultyName");
+                if (!string.IsNullOrWhiteSpace(diff) && !difficulties.Contains(diff, StringComparer.OrdinalIgnoreCase))
+                {
+                    difficulties.Add(diff);
+                }
+            }
+
+            string setId = GetGuidString(set, "ID");
+            if (string.IsNullOrWhiteSpace(setId))
+            {
+                // Fallback identity.
+                setId = "set-" + Math.Abs((title + "|" + artist + "|" + audioFilename).GetHashCode(StringComparison.OrdinalIgnoreCase)).ToString(CultureInfo.InvariantCulture);
+            }
+
+            return new Track
+            {
+                FolderPath = setId,
+                AudioFilename = audioFilename,
+                Title = title ?? string.Empty,
+                TitleUnicode = string.IsNullOrWhiteSpace(titleUnicode) ? (title ?? string.Empty) : titleUnicode,
+                Artist = artist ?? string.Empty,
+                ArtistUnicode = string.IsNullOrWhiteSpace(artistUnicode) ? (artist ?? string.Empty) : artistUnicode,
+                Creator = creator ?? string.Empty,
+                Source = source ?? string.Empty,
+                BackgroundImage = backgroundFilename ?? string.Empty,
+                PreviewTimeMs = previewTime < 0 ? 0 : previewTime,
+                Bpm = bpm,
+                Difficulties = string.Join(", ", difficulties),
+                AudioFullPath = audioFullPath,
+                BackgroundFullPath = backgroundFullPath,
+                LastScannedUtc = DateTime.UtcNow,
+                IsModified = false,
+                ActivePresetName = string.Empty
+            };
         }
 
-        private static async Task<OsuFileInfo?> ParseOsuFileAsync(string osuFilePath, string folderPath, CancellationToken cancellationToken)
+        private static Dictionary<string, string> BuildFileMap(IList<IRealmObjectBase> files, string filesRoot)
+        {
+            Dictionary<string, string> map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (IRealmObjectBase usage in files)
+            {
+                string filename = GetString(usage, "Filename");
+                IRealmObjectBase? fileObj = GetObject(usage, "File");
+                string hash = GetString(fileObj, "Hash");
+                if (string.IsNullOrWhiteSpace(filename) || string.IsNullOrWhiteSpace(hash))
+                {
+                    continue;
+                }
+
+                string? resolved = ResolveHashedFilePath(filesRoot, hash);
+                if (!string.IsNullOrWhiteSpace(resolved))
+                {
+                    map[filename] = resolved;
+                }
+            }
+
+            return map;
+        }
+
+        private static string? ResolveHashedFilePath(string filesRoot, string hash)
+        {
+            if (string.IsNullOrWhiteSpace(hash) || hash.Length < 2)
+            {
+                return null;
+            }
+
+            // osu!lazer store layout: files/<first char>/<first two chars>/<hash>
+            string first = hash.Substring(0, 1).ToLowerInvariant();
+            string second = hash.Substring(0, 2).ToLowerInvariant();
+            string path = Path.Combine(filesRoot, first, second, hash.ToLowerInvariant());
+            if (File.Exists(path))
+            {
+                return path;
+            }
+
+            // Fallback: try without lowercasing / alternate nesting.
+            string alt = Path.Combine(filesRoot, first, second, hash);
+            if (File.Exists(alt))
+            {
+                return alt;
+            }
+
+            return null;
+        }
+
+        private static IList<IRealmObjectBase> GetObjectList(dynamic obj, string propertyName)
         {
             try
             {
-                using FileStream stream = new FileStream(osuFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                using StreamReader reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-                string content = await reader.ReadToEndAsync(cancellationToken);
-                return ParseOsuContent(content, folderPath);
+                return obj.DynamicApi.GetList<IRealmObjectBase>(propertyName);
             }
-            catch (OperationCanceledException)
+            catch
             {
-                throw;
+                return new List<IRealmObjectBase>();
+            }
+        }
+
+        private static IRealmObjectBase? GetObject(dynamic? obj, string propertyName)
+        {
+            if (obj == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                return obj.DynamicApi.Get<IRealmObjectBase?>(propertyName);
             }
             catch
             {
@@ -126,274 +308,104 @@ namespace Resonance.Services
             }
         }
 
-        private static OsuFileInfo? ParseOsuContent(string content, string folderPath)
+        private static string GetString(dynamic? obj, string propertyName)
         {
-            OsuFileInfo info = new OsuFileInfo
+            if (obj == null)
             {
-                FolderPath = folderPath
-            };
-
-            string section = string.Empty;
-            bool hasGeneral = false;
-            bool hasMetadata = false;
-            bool foundBpm = false;
-
-            using StringReader reader = new StringReader(content);
-            string? line;
-            while ((line = reader.ReadLine()) != null)
-            {
-                string trimmed = line.Trim();
-                if (trimmed.Length == 0)
-                {
-                    continue;
-                }
-
-                if (trimmed.StartsWith("[", StringComparison.Ordinal) && trimmed.EndsWith("]", StringComparison.Ordinal))
-                {
-                    section = trimmed;
-                    continue;
-                }
-
-                if (string.Equals(section, "[General]", StringComparison.OrdinalIgnoreCase))
-                {
-                    hasGeneral = true;
-                    int colon = trimmed.IndexOf(':');
-                    if (colon > 0)
-                    {
-                        string key = trimmed.Substring(0, colon).Trim();
-                        string value = trimmed.Substring(colon + 1).Trim();
-                        if (key.Equals("AudioFilename", StringComparison.OrdinalIgnoreCase))
-                        {
-                            info.AudioFilename = value;
-                        }
-                        else if (key.Equals("PreviewTime", StringComparison.OrdinalIgnoreCase) && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int preview))
-                        {
-                            info.PreviewTimeMs = preview;
-                        }
-                    }
-                }
-                else if (string.Equals(section, "[Metadata]", StringComparison.OrdinalIgnoreCase))
-                {
-                    hasMetadata = true;
-                    int colon = trimmed.IndexOf(':');
-                    if (colon > 0)
-                    {
-                        string key = trimmed.Substring(0, colon).Trim();
-                        string value = trimmed.Substring(colon + 1).Trim();
-                        switch (key.ToLowerInvariant())
-                        {
-                            case "title":
-                                info.Title = value;
-                                break;
-                            case "titleunicode":
-                                info.TitleUnicode = value;
-                                break;
-                            case "artist":
-                                info.Artist = value;
-                                break;
-                            case "artistunicode":
-                                info.ArtistUnicode = value;
-                                break;
-                            case "creator":
-                                info.Creator = value;
-                                break;
-                            case "version":
-                                info.Version = value;
-                                break;
-                            case "source":
-                                info.Source = value;
-                                break;
-                        }
-                    }
-                }
-                else if (string.Equals(section, "[Events]", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (string.IsNullOrWhiteSpace(info.BackgroundImage))
-                    {
-                        string? bg = TryParseBackgroundFilename(trimmed);
-                        if (!string.IsNullOrWhiteSpace(bg))
-                        {
-                            info.BackgroundImage = bg;
-                        }
-                    }
-                }
-                else if (string.Equals(section, "[TimingPoints]", StringComparison.OrdinalIgnoreCase) && !foundBpm)
-                {
-                    double? bpm = TryParseBpm(trimmed);
-                    if (bpm.HasValue && bpm.Value > 0)
-                    {
-                        info.Bpm = bpm.Value;
-                        foundBpm = true;
-                    }
-                }
-                else if (string.Equals(section, "[HitObjects]", StringComparison.OrdinalIgnoreCase))
-                {
-                    // We've passed all metadata sections we care about.
-                    break;
-                }
+                return string.Empty;
             }
 
-            if (!hasGeneral && !hasMetadata && string.IsNullOrWhiteSpace(info.AudioFilename))
+            try
             {
-                return null;
+                return obj.DynamicApi.Get<string?>(propertyName) ?? string.Empty;
             }
-
-            return info;
-        }
-
-        private static string? TryParseBackgroundFilename(string line)
-        {
-            // Common formats:
-            // 0,0,"bg.jpg",0,0
-            // 0,0,"bg.jpg"
-            if (!line.StartsWith("0,", StringComparison.Ordinal))
+            catch
             {
-                return null;
-            }
-
-            Match match = Regex.Match(line, "^0,0,\"(?<file>[^\"]+)\"", RegexOptions.IgnoreCase);
-            if (match.Success)
-            {
-                return match.Groups["file"].Value.Trim();
-            }
-
-            // Fallback for unquoted (rare)
-            string[] parts = line.Split(',');
-            if (parts.Length >= 3)
-            {
-                string candidate = parts[2].Trim().Trim('"');
-                if (candidate.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                    candidate.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
-                    candidate.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
-                {
-                    return candidate;
-                }
-            }
-
-            return null;
-        }
-
-        private static double? TryParseBpm(string line)
-        {
-            // Timing point format: time,beatLength,meter,sampleSet,sampleIndex,volume,uninherited,effects
-            // Uninherited = 1 means BPM-defining line.
-            string[] parts = line.Split(',');
-            if (parts.Length < 2)
-            {
-                return null;
-            }
-
-            if (!double.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out _))
-            {
-                return null;
-            }
-
-            if (!double.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double beatLength))
-            {
-                return null;
-            }
-
-            bool uninherited = true;
-            if (parts.Length >= 7)
-            {
-                string flag = parts[6].Trim();
-                if (flag == "0")
-                {
-                    uninherited = false;
-                }
-                else if (flag == "1")
-                {
-                    uninherited = true;
-                }
-            }
-
-            if (!uninherited || beatLength <= 0)
-            {
-                return null;
-            }
-
-            double bpm = 60000.0 / beatLength;
-            if (bpm < 10 || bpm > 1000)
-            {
-                return null;
-            }
-
-            return bpm;
-        }
-
-        private static IEnumerable<Track> GroupToTracks(List<OsuFileInfo> infos)
-        {
-            Dictionary<string, List<OsuFileInfo>> groups = new Dictionary<string, List<OsuFileInfo>>(StringComparer.OrdinalIgnoreCase);
-            foreach (OsuFileInfo info in infos)
-            {
-                string key = info.AudioFilename.Trim();
-                if (string.IsNullOrWhiteSpace(key))
-                {
-                    continue;
-                }
-
-                if (!groups.TryGetValue(key, out List<OsuFileInfo>? list))
-                {
-                    list = new List<OsuFileInfo>();
-                    groups[key] = list;
-                }
-
-                list.Add(info);
-            }
-
-            foreach (KeyValuePair<string, List<OsuFileInfo>> group in groups)
-            {
-                List<OsuFileInfo> items = group.Value;
-                OsuFileInfo first = items[0];
-                string audioFileName = group.Key;
-                string folderPath = first.FolderPath;
-                string audioFullPath = Path.Combine(folderPath, audioFileName);
-                string backgroundFullPath = ResolveBackgroundPath(folderPath, items);
-                IEnumerable<string> difficultyNames = items
-                    .Select(i => i.Version)
-                    .Where(v => !string.IsNullOrWhiteSpace(v))
-                    .Distinct(StringComparer.OrdinalIgnoreCase);
-
-                yield return new Track
-                {
-                    FolderPath = folderPath,
-                    AudioFilename = audioFileName,
-                    Title = first.Title,
-                    TitleUnicode = string.IsNullOrWhiteSpace(first.TitleUnicode) ? first.Title : first.TitleUnicode,
-                    Artist = first.Artist,
-                    ArtistUnicode = string.IsNullOrWhiteSpace(first.ArtistUnicode) ? first.Artist : first.ArtistUnicode,
-                    Creator = first.Creator,
-                    Source = first.Source,
-                    BackgroundImage = items.Select(i => i.BackgroundImage).FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)) ?? string.Empty,
-                    PreviewTimeMs = items.Select(i => i.PreviewTimeMs).FirstOrDefault(p => p > 0),
-                    Bpm = items.Select(i => i.Bpm).FirstOrDefault(b => b > 0),
-                    Difficulties = string.Join(", ", difficultyNames),
-                    AudioFullPath = audioFullPath,
-                    BackgroundFullPath = backgroundFullPath,
-                    LastScannedUtc = DateTime.UtcNow,
-                    IsModified = false,
-                    ActivePresetName = string.Empty
-                };
+                return string.Empty;
             }
         }
 
-        private static string ResolveBackgroundPath(string folderPath, List<OsuFileInfo> items)
+        private static int GetInt(dynamic? obj, string propertyName)
         {
-            foreach (OsuFileInfo item in items)
+            if (obj == null)
             {
-                if (string.IsNullOrWhiteSpace(item.BackgroundImage))
-                {
-                    continue;
-                }
-
-                string candidate = Path.Combine(folderPath, item.BackgroundImage);
-                if (File.Exists(candidate))
-                {
-                    return candidate;
-                }
+                return 0;
             }
 
-            return string.Empty;
+            try
+            {
+                return obj.DynamicApi.Get<int>(propertyName);
+            }
+            catch
+            {
+                try
+                {
+                    return obj.DynamicApi.Get<int?>(propertyName) ?? 0;
+                }
+                catch
+                {
+                    return 0;
+                }
+            }
+        }
+
+        private static double GetDouble(dynamic? obj, string propertyName)
+        {
+            if (obj == null)
+            {
+                return 0;
+            }
+
+            try
+            {
+                return obj.DynamicApi.Get<double>(propertyName);
+            }
+            catch
+            {
+                try
+                {
+                    return obj.DynamicApi.Get<double?>(propertyName) ?? 0;
+                }
+                catch
+                {
+                    return 0;
+                }
+            }
+        }
+
+        private static string GetGuidString(dynamic? obj, string propertyName)
+        {
+            if (obj == null)
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                object? value = obj.DynamicApi.Get<object?>(propertyName);
+                return value?.ToString() ?? string.Empty;
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
+        private static string GetAuthorUsername(dynamic? metadata)
+        {
+            dynamic? author = GetObject(metadata, "Author");
+            if (author == null)
+            {
+                return string.Empty;
+            }
+
+            string username = GetString(author, "Username");
+            return username;
         }
     }
 }
+
+
+
+
+

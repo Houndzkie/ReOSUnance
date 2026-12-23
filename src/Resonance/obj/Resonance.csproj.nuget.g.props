@@ -22,4 +22,7 @@
       <Link>README.md</Link>
     </None>
   </ItemGroup>
+  <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <Import Project="$(NuGetPackageRoot)realm\20.1.0\build\Realm.props" Condition="Exists('$(NuGetPackageRoot)realm\20.1.0\build\Realm.props')" />
+  </ImportGroup>
 </Project>

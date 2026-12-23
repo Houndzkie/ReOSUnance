@@ -26,13 +26,66 @@ namespace Resonance.Services
             }
         }
 
-        public static string DefaultOsuSongsPath
+        public static string DefaultOsuLazerDataPath
         {
             get
             {
-                string local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "osu!", "Songs");
-                return local;
+                string roaming = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "osu");
+                return ResolveLazerDataPath(roaming);
             }
+        }
+
+        // Backward-compatible alias (older code paths).
+        public static string DefaultOsuSongsPath => DefaultOsuLazerDataPath;
+
+        public static string ResolveLazerDataPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return string.Empty;
+            }
+
+            string trimmed = path.Trim();
+            if (!Directory.Exists(trimmed))
+            {
+                return trimmed;
+            }
+
+            // osu!lazer can redirect its data folder via storage.ini (FullPath = ...).
+            // Follow it so scanning/playback uses the real client.realm/files location.
+            string iniPath = Path.Combine(trimmed, "storage.ini");
+            if (File.Exists(iniPath))
+            {
+                try
+                {
+                    foreach (string line in File.ReadAllLines(iniPath))
+                    {
+                        string current = line.Trim();
+                        if (!current.StartsWith("FullPath", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        int equalsIndex = current.IndexOf('=');
+                        if (equalsIndex <= 0)
+                        {
+                            continue;
+                        }
+
+                        string redirected = current.Substring(equalsIndex + 1).Trim().Trim('"');
+                        if (!string.IsNullOrWhiteSpace(redirected) && Directory.Exists(redirected))
+                        {
+                            return redirected;
+                        }
+                    }
+                }
+                catch
+                {
+                    // Fall back to the selected path.
+                }
+            }
+
+            return trimmed;
         }
 
         public static string ToolsFfmpegPath

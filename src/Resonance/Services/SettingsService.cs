@@ -66,7 +66,7 @@ namespace Resonance.Services
 
         private static string DetectDefaultSongsPath()
         {
-            string defaultPath = AppPaths.DefaultOsuSongsPath;
+            string defaultPath = AppPaths.DefaultOsuLazerDataPath;
             if (Directory.Exists(defaultPath))
             {
                 return defaultPath;

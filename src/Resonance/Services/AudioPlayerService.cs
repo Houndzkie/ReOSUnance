@@ -246,7 +246,7 @@ namespace Resonance.Services
         private static WaveStream CreateReader(string audioPath)
         {
             string ext = Path.GetExtension(audioPath);
-            if (ext.Equals(".ogg", StringComparison.OrdinalIgnoreCase))
+            if (ext.Equals(".ogg", StringComparison.OrdinalIgnoreCase) || LooksLikeOgg(audioPath))
             {
                 return new VorbisWaveReader(audioPath);
             }
@@ -255,8 +255,40 @@ namespace Resonance.Services
             return new AudioFileReader(audioPath);
         }
 
+        private static bool LooksLikeOgg(string path)
+        {
+            try
+            {
+                using FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                if (fs.Length < 4)
+                {
+                    return false;
+                }
+
+                byte[] header = new byte[4];
+                int read = fs.Read(header, 0, header.Length);
+                return read == 4 && header[0] == (byte)'O' && header[1] == (byte)'g' && header[2] == (byte)'g' && header[3] == (byte)'S';
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private void OnPlaybackStopped(object? sender, StoppedEventArgs e)
         {
+            if (e.Exception != null)
+            {
+                try
+                {
+                    string logPath = Path.Combine(AppPaths.AppDataRoot, "debug.log");
+                    File.AppendAllText(logPath, DateTime.Now.ToString("HH:mm:ss.fff") + " PlaybackStopped ERROR: " + e.Exception + Environment.NewLine);
+                }
+                catch
+                {
+                }
+            }
+
             PlaybackStopped?.Invoke(this, EventArgs.Empty);
         }
 

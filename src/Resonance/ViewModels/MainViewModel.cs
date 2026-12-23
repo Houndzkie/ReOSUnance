@@ -4,7 +4,7 @@ using Resonance.Services;
 
 namespace Resonance.ViewModels
 {
-    public sealed partial class MainViewModel : ViewModelBase
+    public sealed partial class MainViewModel : ViewModelBase, IDisposable
     {
         private readonly SettingsService _settingsService;
         private readonly DatabaseService _databaseService;
@@ -13,6 +13,7 @@ namespace Resonance.ViewModels
         public DeckViewModel Deck { get; }
         public SettingsViewModel Settings { get; }
         public VaultViewModel Vault { get; }
+        public ListenViewModel Listen { get; }
 
         [ObservableProperty]
         private ViewModelBase currentView;
@@ -35,10 +36,13 @@ namespace Resonance.ViewModels
             OsuLibraryScanner scanner = new OsuLibraryScanner();
             LibraryWatcherService watcher = new LibraryWatcherService();
             AudioPlayerService audio = new AudioPlayerService();
+            VaultService vault = new VaultService(_databaseService);
+            AudioRenderService render = new AudioRenderService(_ffmpegService);
 
-            Deck = new DeckViewModel(_settingsService, _databaseService, scanner, watcher, audio);
+            Deck = new DeckViewModel(_settingsService, _databaseService, scanner, watcher, audio, vault, render, _ffmpegService);
             Settings = new SettingsViewModel(_settingsService, _ffmpegService, OnSongsPathChanged);
-            Vault = new VaultViewModel(_databaseService);
+            Vault = new VaultViewModel(_databaseService, vault, Deck.StopPlaybackForPath);
+            Listen = new ListenViewModel(_databaseService, audio);
 
             currentView = Deck;
         }
@@ -54,8 +58,9 @@ namespace Resonance.ViewModels
         }
 
         [RelayCommand]
-        private void NavigateDeck()
+        private async Task NavigateDeck()
         {
+            await Deck.RefreshFromCacheAsync();
             CurrentView = Deck;
             CurrentPageTitle = "Deck Mode";
         }
@@ -66,6 +71,14 @@ namespace Resonance.ViewModels
             await Vault.RefreshAsync();
             CurrentView = Vault;
             CurrentPageTitle = "Modified Vault";
+        }
+
+        [RelayCommand]
+        private async Task NavigateListen()
+        {
+            await Listen.RefreshAsync();
+            CurrentView = Listen;
+            CurrentPageTitle = "Listen";
         }
 
         [RelayCommand]
@@ -86,12 +99,18 @@ namespace Resonance.ViewModels
         {
             string songsPath = _settingsService.Settings.SongsPath;
             OsuStatusText = string.IsNullOrWhiteSpace(songsPath)
-                ? "osu! Songs: not configured"
-                : $"osu! Songs: {songsPath}";
+                ? "osu!lazer: not configured"
+                : $"osu!lazer: {songsPath}";
 
             FfmpegStatusText = Settings.IsFfmpegAvailable
                 ? "FFmpeg: ready"
-                : "FFmpeg: missing (Inject Mode limited)";
+                : "FFmpeg: missing (Apply limited)";
+        }
+
+        public void Dispose()
+        {
+            Deck.Dispose();
+            Listen.Dispose();
         }
     }
 }

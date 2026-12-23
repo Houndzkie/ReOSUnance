@@ -25,8 +25,9 @@ namespace Resonance
 
         private void MainWindow_Closed(object? sender, EventArgs e)
         {
-            // Deck view model owns disposable services internally in this phase.
-            // A fuller dispose pattern will be added when Phase 2 introduces more long-lived resources.
+            Loaded -= MainWindow_Loaded;
+            Closed -= MainWindow_Closed;
+            _viewModel.Dispose();
         }
 
         private void SliderSeek_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)

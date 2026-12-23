@@ -21,8 +21,8 @@
         <StackPanel Grid.Row="1" MaxWidth="900" HorizontalAlignment="Left">
             <Border Background="{StaticResource BrushSurface}" CornerRadius="14" Padding="20" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="osu! Songs Folder" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Text="Resonance scans this folder for .osu beatmaps and audio files. Default: %LocalAppData%\osu!\Songs"
+                    <TextBlock Text="osu!lazer Data Folder" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="Resonance reads your osu!lazer library from this folder (it contains client.realm and the files store). Default: %AppData%\osu"
                                Foreground="{StaticResource BrushTextMuted}"
                                Margin="0,6,0,12"
                                TextWrapping="Wrap" />
@@ -73,7 +73,7 @@
             <Border Background="{StaticResource BrushSurface}" CornerRadius="14" Padding="20">
                 <StackPanel>
                     <TextBlock Text="Safety" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Text="Resonance never edits .osu files. Inject Mode (Phase 2) will back up originals to %AppData%\Resonance\Vault before swapping audio."
+                    <TextBlock Text="Resonance never edits .osu files. When you apply a preset, the original audio is backed up to %AppData%\Resonance\Vault before swapping."
                                Foreground="{StaticResource BrushTextMuted}"
                                Margin="0,6,0,0"
                                TextWrapping="Wrap" />

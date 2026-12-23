@@ -24,16 +24,19 @@
                 <StackPanel>
                     <TextBlock x:Name="textviewVaultStatus"
                                Text="{Binding StatusMessage}"
-                               Foreground="{StaticResource BrushTextMuted}" />
-                    <TextBlock Text="Restore actions will be enabled in Phase 2 (after inject pipeline is added)."
+                               Foreground="{StaticResource BrushTextMuted}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="Restore uses the original backup from %AppData%\Resonance\Vault. This never touches .osu files."
                                Foreground="{StaticResource BrushAccent2}"
-                               Margin="0,6,0,0" />
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap" />
                 </StackPanel>
                 <Button x:Name="buttonRestoreAll"
-                        Content="Restore All (Phase 2)"
+                        Content="Restore All"
                         DockPanel.Dock="Right"
                         HorizontalAlignment="Right"
-                        IsEnabled="False" />
+                        Command="{Binding RestoreAllCommand}"
+                        Margin="16,0,0,0" />
             </DockPanel>
         </Border>
 
@@ -58,7 +61,8 @@
                             </StackPanel>
                             <Button Grid.Column="1"
                                     Content="Restore"
-                                    IsEnabled="False"
+                                    Command="{Binding DataContext.RestoreTrackCommand, ElementName=listboxModifiedTracks}"
+                                    CommandParameter="{Binding}"
                                     VerticalAlignment="Center"
                                     Margin="12,0,0,0" />
                         </Grid>

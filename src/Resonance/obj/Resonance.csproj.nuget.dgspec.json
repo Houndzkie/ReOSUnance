@@ -64,6 +64,10 @@
               "target": "Package",
               "version": "[1.5.0, )"
             },
+            "Realm": {
+              "target": "Package",
+              "version": "[20.1.0, )"
+            },
             "SoundTouch.Net": {
               "target": "Package",
               "version": "[2.3.2, )"

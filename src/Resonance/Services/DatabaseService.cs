@@ -60,7 +60,8 @@ CREATE TABLE IF NOT EXISTS ModifiedTracks (
     PunchPercent REAL NOT NULL,
     ModifiedUtc TEXT NOT NULL,
     BackupSizeBytes INTEGER NOT NULL,
-    DisplayName TEXT NOT NULL
+    DisplayName TEXT NOT NULL,
+    OriginalFullPath TEXT NOT NULL DEFAULT ''
 );
 CREATE UNIQUE INDEX IF NOT EXISTS IX_ModifiedTracks_FolderAudio ON ModifiedTracks(FolderPath, AudioFilename);
 
@@ -74,11 +75,26 @@ CREATE TABLE IF NOT EXISTS Presets (
     IsBuiltIn INTEGER NOT NULL
 );";
                 await command.ExecuteNonQueryAsync();
+                await EnsureModifiedTracksMigrationAsync(connection);
                 await EnsureBuiltInPresetsAsync(connection);
             }
             finally
             {
                 _gate.Release();
+            }
+        }
+
+        private static async Task EnsureModifiedTracksMigrationAsync(SqliteConnection connection)
+        {
+            try
+            {
+                using SqliteCommand command = connection.CreateCommand();
+                command.CommandText = "ALTER TABLE ModifiedTracks ADD COLUMN OriginalFullPath TEXT NOT NULL DEFAULT '';";
+                await command.ExecuteNonQueryAsync();
+            }
+            catch
+            {
+                // Column already exists.
             }
         }
 
@@ -327,7 +343,7 @@ ON CONFLICT(Name) DO UPDATE SET
                 using SqliteConnection connection = new SqliteConnection(_connectionString);
                 await connection.OpenAsync();
                 using SqliteCommand command = connection.CreateCommand();
-                command.CommandText = @"SELECT Id, FolderPath, AudioFilename, VaultPath, OriginalSha256, PresetName, PitchSemitones, Tempo, PunchPercent, ModifiedUtc, BackupSizeBytes, DisplayName
+                command.CommandText = @"SELECT Id, FolderPath, AudioFilename, VaultPath, OriginalSha256, PresetName, PitchSemitones, Tempo, PunchPercent, ModifiedUtc, BackupSizeBytes, DisplayName, OriginalFullPath
 FROM ModifiedTracks ORDER BY ModifiedUtc DESC;";
                 using SqliteDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
@@ -345,7 +361,8 @@ FROM ModifiedTracks ORDER BY ModifiedUtc DESC;";
                         PunchPercent = reader.GetDouble(8),
                         ModifiedUtc = DateTime.TryParse(reader.GetString(9), out DateTime dt) ? dt : DateTime.UtcNow,
                         BackupSizeBytes = reader.GetInt64(10),
-                        DisplayName = reader.GetString(11)
+                        DisplayName = reader.GetString(11),
+                        OriginalFullPath = reader.IsDBNull(12) ? string.Empty : reader.GetString(12)
                     });
                 }
             }
@@ -355,6 +372,130 @@ FROM ModifiedTracks ORDER BY ModifiedUtc DESC;";
             }
 
             return results;
+        }
+
+        public async Task<ModifiedTrackRecord?> GetModifiedTrackAsync(string folderPath, string audioFilename)
+        {
+            await _gate.WaitAsync();
+            try
+            {
+                using SqliteConnection connection = new SqliteConnection(_connectionString);
+                await connection.OpenAsync();
+                using SqliteCommand command = connection.CreateCommand();
+                command.CommandText = @"SELECT Id, FolderPath, AudioFilename, VaultPath, OriginalSha256, PresetName, PitchSemitones, Tempo, PunchPercent, ModifiedUtc, BackupSizeBytes, DisplayName, OriginalFullPath
+FROM ModifiedTracks WHERE FolderPath = $folder AND AudioFilename = $audio LIMIT 1;";
+                command.Parameters.AddWithValue("$folder", folderPath);
+                command.Parameters.AddWithValue("$audio", audioFilename);
+                using SqliteDataReader reader = await command.ExecuteReaderAsync();
+                if (await reader.ReadAsync())
+                {
+                    return new ModifiedTrackRecord
+                    {
+                        Id = reader.GetInt64(0),
+                        FolderPath = reader.GetString(1),
+                        AudioFilename = reader.GetString(2),
+                        VaultPath = reader.GetString(3),
+                        OriginalSha256 = reader.GetString(4),
+                        PresetName = reader.GetString(5),
+                        PitchSemitones = reader.GetDouble(6),
+                        Tempo = reader.GetDouble(7),
+                        PunchPercent = reader.GetDouble(8),
+                        ModifiedUtc = DateTime.TryParse(reader.GetString(9), out DateTime dt) ? dt : DateTime.UtcNow,
+                        BackupSizeBytes = reader.GetInt64(10),
+                        DisplayName = reader.GetString(11),
+                        OriginalFullPath = reader.IsDBNull(12) ? string.Empty : reader.GetString(12)
+                    };
+                }
+
+                return null;
+            }
+            finally
+            {
+                _gate.Release();
+            }
+        }
+
+        public async Task UpsertModifiedTrackAsync(ModifiedTrackRecord record)
+        {
+            await _gate.WaitAsync();
+            try
+            {
+                using SqliteConnection connection = new SqliteConnection(_connectionString);
+                await connection.OpenAsync();
+                using SqliteCommand command = connection.CreateCommand();
+                command.CommandText = @"
+INSERT INTO ModifiedTracks (FolderPath, AudioFilename, VaultPath, OriginalSha256, PresetName, PitchSemitones, Tempo, PunchPercent, ModifiedUtc, BackupSizeBytes, DisplayName, OriginalFullPath)
+VALUES ($folder, $audio, $vault, $sha, $preset, $pitch, $tempo, $punch, $modifiedUtc, $size, $display, $originalPath)
+ON CONFLICT(FolderPath, AudioFilename) DO UPDATE SET
+    VaultPath = excluded.VaultPath,
+    OriginalSha256 = excluded.OriginalSha256,
+    PresetName = excluded.PresetName,
+    PitchSemitones = excluded.PitchSemitones,
+    Tempo = excluded.Tempo,
+    PunchPercent = excluded.PunchPercent,
+    ModifiedUtc = excluded.ModifiedUtc,
+    BackupSizeBytes = excluded.BackupSizeBytes,
+    DisplayName = excluded.DisplayName,
+    OriginalFullPath = excluded.OriginalFullPath;";
+                command.Parameters.AddWithValue("$folder", record.FolderPath);
+                command.Parameters.AddWithValue("$audio", record.AudioFilename);
+                command.Parameters.AddWithValue("$vault", record.VaultPath);
+                command.Parameters.AddWithValue("$sha", record.OriginalSha256);
+                command.Parameters.AddWithValue("$preset", record.PresetName);
+                command.Parameters.AddWithValue("$pitch", record.PitchSemitones);
+                command.Parameters.AddWithValue("$tempo", record.Tempo);
+                command.Parameters.AddWithValue("$punch", record.PunchPercent);
+                command.Parameters.AddWithValue("$modifiedUtc", record.ModifiedUtc.ToString("o"));
+                command.Parameters.AddWithValue("$size", record.BackupSizeBytes);
+                command.Parameters.AddWithValue("$display", record.DisplayName);
+                command.Parameters.AddWithValue("$originalPath", record.OriginalFullPath ?? string.Empty);
+                await command.ExecuteNonQueryAsync();
+            }
+            finally
+            {
+                _gate.Release();
+            }
+        }
+
+        public async Task DeleteModifiedTrackAsync(string folderPath, string audioFilename)
+        {
+            await _gate.WaitAsync();
+            try
+            {
+                using SqliteConnection connection = new SqliteConnection(_connectionString);
+                await connection.OpenAsync();
+                using SqliteCommand command = connection.CreateCommand();
+                command.CommandText = "DELETE FROM ModifiedTracks WHERE FolderPath = $folder AND AudioFilename = $audio;";
+                command.Parameters.AddWithValue("$folder", folderPath);
+                command.Parameters.AddWithValue("$audio", audioFilename);
+                await command.ExecuteNonQueryAsync();
+            }
+            finally
+            {
+                _gate.Release();
+            }
+        }
+
+        public async Task SetTrackModifiedStateAsync(string folderPath, string audioFilename, bool isModified, string presetName)
+        {
+            await _gate.WaitAsync();
+            try
+            {
+                using SqliteConnection connection = new SqliteConnection(_connectionString);
+                await connection.OpenAsync();
+                using SqliteCommand command = connection.CreateCommand();
+                command.CommandText = @"UPDATE Tracks SET IsModified = $modified, ActivePresetName = $preset
+WHERE FolderPath = $folder AND AudioFilename = $audio;";
+                command.Parameters.AddWithValue("$modified", isModified ? 1 : 0);
+                command.Parameters.AddWithValue("$preset", presetName ?? string.Empty);
+                command.Parameters.AddWithValue("$folder", folderPath);
+                command.Parameters.AddWithValue("$audio", audioFilename);
+                await command.ExecuteNonQueryAsync();
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
 
         private static Track ReadTrack(SqliteDataReader reader)

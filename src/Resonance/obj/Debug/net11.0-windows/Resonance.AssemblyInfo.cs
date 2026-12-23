@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Resonance")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0+c0a5090b99ec77db0967791d596414353a66fb29")]
 [assembly: System.Reflection.AssemblyProductAttribute("Resonance")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Resonance")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.1.0.0")]

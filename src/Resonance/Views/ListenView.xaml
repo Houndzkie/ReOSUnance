@@ -1,0 +1,74 @@
+﻿<UserControl x:Class="Resonance.Views.ListenView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1000">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" CornerRadius="18" Padding="24" Margin="0,0,0,16" BorderBrush="#FF3A314D" BorderThickness="1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#FF2A1F35" Offset="0" />
+                    <GradientStop Color="#FF1A1A28" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Listen" FontSize="34" FontWeight="Bold" />
+                    <TextBlock Text="Shuffle through your osu!lazer library like a playlist." Foreground="{StaticResource BrushTextMuted}" Margin="0,6,0,0" />
+                    <TextBlock Text="{Binding NowPlaying}" Foreground="{StaticResource BrushAccent2}" Margin="0,14,0,0" FontSize="14" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource BrushTextMuted}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                    <Button Content="⏮ Prev" Command="{Binding PreviousCommand}" Margin="0,0,8,8" Padding="14,10" />
+                    <Button Content="▶ Shuffle Play" Command="{Binding ShufflePlayCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,8" Padding="18,10" />
+                    <Button Content="⏭ Next" Command="{Binding NextCommand}" Margin="0,0,8,8" Padding="14,10" />
+                    <Button Content="Shuffle" Command="{Binding ToggleShuffleCommand}" Margin="0,0,8,8" Padding="14,10" />
+                    <Button Content="Repeat" Command="{Binding ToggleRepeatCommand}" Margin="0,0,0,8" Padding="14,10" />
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="edittextListenSearch" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Search tracks" />
+            <Button Grid.Column="1" Content="Play Selected" Command="{Binding PlaySelectedCommand}" Margin="10,0,0,0" />
+        </Grid>
+
+        <Border Grid.Row="2" CornerRadius="18" Padding="10" BorderBrush="#FF332F42" BorderThickness="1" Background="#FF171520">
+            <ListBox x:Name="listboxListenTracks"
+                     ItemsSource="{Binding Tracks}"
+                     SelectedItem="{Binding SelectedTrack}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding DisplayArtist}" Foreground="{StaticResource BrushTextMuted}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding DisplayBpm}" Foreground="{StaticResource BrushAccent2}" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -8,13 +8,16 @@ using Resonance.Services;
 
 namespace Resonance.ViewModels
 {
-    public sealed partial class DeckViewModel : ViewModelBase
+    public sealed partial class DeckViewModel : ViewModelBase, IDisposable
     {
         private readonly SettingsService _settingsService;
         private readonly DatabaseService _databaseService;
         private readonly OsuLibraryScanner _scanner;
         private readonly LibraryWatcherService _watcherService;
         private readonly AudioPlayerService _audioPlayerService;
+        private readonly VaultService _vaultService;
+        private readonly AudioRenderService _audioRenderService;
+        private readonly FfmpegService _ffmpegService;
         private readonly DispatcherTimer _positionTimer;
         private List<Track> _allTracks = new List<Track>();
         private bool _isApplyingPreset;
@@ -52,7 +55,7 @@ namespace Resonance.ViewModels
         private string nowPlayingArtist = "Select a song from your osu! library";
 
         [ObservableProperty]
-        private string nowPlayingDetails = "BPM — • Mapper —";
+        private string nowPlayingDetails = "BPM -- â€¢ Mapper --";
 
         [ObservableProperty]
         private string nowPlayingBackgroundPath = string.Empty;
@@ -96,6 +99,19 @@ namespace Resonance.ViewModels
         [ObservableProperty]
         private string applyButtonText = "Apply to Beatmap (Ranked)";
 
+        [ObservableProperty]
+        private bool isApplying;
+
+        [ObservableProperty]
+        private string actionStatusMessage = string.Empty;
+
+        public bool IsNotApplying => !IsApplying;
+
+        partial void OnIsApplyingChanged(bool value)
+        {
+            OnPropertyChanged(nameof(IsNotApplying));
+        }
+
         public bool IsUserSeeking { get; set; }
 
         public DeckViewModel(
@@ -103,13 +119,19 @@ namespace Resonance.ViewModels
             DatabaseService databaseService,
             OsuLibraryScanner scanner,
             LibraryWatcherService watcherService,
-            AudioPlayerService audioPlayerService)
+            AudioPlayerService audioPlayerService,
+            VaultService vaultService,
+            AudioRenderService audioRenderService,
+            FfmpegService ffmpegService)
         {
             _settingsService = settingsService;
             _databaseService = databaseService;
             _scanner = scanner;
             _watcherService = watcherService;
             _audioPlayerService = audioPlayerService;
+            _vaultService = vaultService;
+            _audioRenderService = audioRenderService;
+            _ffmpegService = ffmpegService;
 
             Volume = _settingsService.Settings.MasterVolume;
             _positionTimer = new DispatcherTimer
@@ -144,6 +166,7 @@ namespace Resonance.ViewModels
         [RelayCommand]
         private void PlayPause()
         {
+            Log($"PlayPause clicked. loaded={_audioPlayerService.IsLoaded} selected={(SelectedTrack?.DisplayTitle ?? "null")}");
             if (!_audioPlayerService.IsLoaded)
             {
                 if (SelectedTrack != null)
@@ -239,6 +262,7 @@ namespace Resonance.ViewModels
             UpdateNowPlaying(value);
             if (value != null)
             {
+                Log($"Selected: {value.DisplayTitle} | path={value.AudioFullPath} | exists={System.IO.File.Exists(value.AudioFullPath)}");
                 _ = LoadAndPlayTrackAsync(value);
             }
         }
@@ -311,6 +335,42 @@ namespace Resonance.ViewModels
             UpdatePositionReadout();
         }
 
+        public void StopPlaybackForPath(string? path)
+        {
+            if (!_audioPlayerService.IsLoaded)
+            {
+                return;
+            }
+
+            bool shouldStop = string.IsNullOrWhiteSpace(path)
+                || string.Equals(_audioPlayerService.CurrentPath, path, StringComparison.OrdinalIgnoreCase);
+            if (shouldStop)
+            {
+                _audioPlayerService.StopAndDispose();
+                IsPlaying = false;
+                _positionTimer.Stop();
+            }
+        }
+
+        public async Task RefreshFromCacheAsync()
+        {
+            _allTracks = await _databaseService.GetAllTracksAsync();
+            ApplyFilter();
+
+            if (SelectedTrack != null)
+            {
+                Track selected = SelectedTrack;
+                Track? match = Tracks.FirstOrDefault(t =>
+                    string.Equals(t.FolderPath, selected.FolderPath, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(t.AudioFilename, selected.AudioFilename, StringComparison.OrdinalIgnoreCase));
+                if (match != null)
+                {
+                    SelectedTrack = match;
+                }
+                UpdateNowPlaying(SelectedTrack);
+            }
+        }
+
         private async Task LoadPresetsAsync()
         {
             List<AudioPreset> loaded = await _databaseService.GetPresetsAsync();
@@ -335,7 +395,7 @@ namespace Resonance.ViewModels
                 }
                 else
                 {
-                    ScanStatus = "Library cache is empty. Set your osu! Songs folder in Settings, then click Rescan.";
+                    ScanStatus = "Library cache is empty. Set your osu!lazer data folder in Settings, then click Rescan.";
                 }
             }
             else
@@ -349,7 +409,7 @@ namespace Resonance.ViewModels
             string songsPath = _settingsService.Settings.SongsPath;
             if (string.IsNullOrWhiteSpace(songsPath) || !Directory.Exists(songsPath))
             {
-                ScanStatus = "Songs folder is not set or does not exist. Open Settings to configure it.";
+                ScanStatus = "osu!lazer data folder is not set or does not exist. Open Settings to configure it.";
                 return;
             }
 
@@ -375,8 +435,17 @@ namespace Resonance.ViewModels
 
                 List<Track> scanned = await Task.Run(() => _scanner.ScanAsync(songsPath, progress, token), token);
                 await _databaseService.ReplaceTrackCacheAsync(scanned);
-                _allTracks = scanned;
+                _allTracks = await _databaseService.GetAllTracksAsync();
                 ApplyFilter();
+
+                if (SelectedTrack != null)
+                {
+                    Track? selected = SelectedTrack;
+                    SelectedTrack = Tracks.FirstOrDefault(t =>
+                        string.Equals(t.FolderPath, selected.FolderPath, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(t.AudioFilename, selected.AudioFilename, StringComparison.OrdinalIgnoreCase));
+                }
+
                 ScanStatus = $"Scan complete. Indexed {_allTracks.Count} tracks.";
             }
             catch (OperationCanceledException)
@@ -426,9 +495,11 @@ namespace Resonance.ViewModels
         {
             try
             {
+                Log($"LoadAndPlay start: {track.AudioFullPath}");
                 if (string.IsNullOrWhiteSpace(track.AudioFullPath) || !File.Exists(track.AudioFullPath))
                 {
                     ScanStatus = "Audio file is missing for this track.";
+                    Log("LoadAndPlay missing file");
                     return;
                 }
 
@@ -439,11 +510,27 @@ namespace Resonance.ViewModels
                 DurationSeconds = Math.Max(1, _audioPlayerService.TotalTime.TotalSeconds);
                 UpdatePositionReadout();
                 _positionTimer.Start();
+                Log($"LoadAndPlay OK. duration={_audioPlayerService.TotalTime} playing={_audioPlayerService.IsPlaying} vol={Volume} providerVol={_audioPlayerService.Volume} deviceState=playing");
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await Task.Delay(1500);
+                        Log($"After1.5s pos={_audioPlayerService.CurrentTime} playing={_audioPlayerService.IsPlaying} loaded={_audioPlayerService.IsLoaded}");
+                        await Task.Delay(2000);
+                        Log($"After3.5s pos={_audioPlayerService.CurrentTime} playing={_audioPlayerService.IsPlaying} loaded={_audioPlayerService.IsLoaded}");
+                    }
+                    catch (Exception ex)
+                    {
+                        Log("PosWatch ERROR: " + ex.Message);
+                    }
+                });
             }
             catch (Exception ex)
             {
                 IsPlaying = false;
                 ScanStatus = $"Could not play track: {ex.Message}";
+                Log("LoadAndPlay ERROR: " + ex);
             }
         }
 
@@ -513,7 +600,7 @@ namespace Resonance.ViewModels
             {
                 NowPlayingTitle = "No track selected";
                 NowPlayingArtist = "Select a song from your osu! library";
-                NowPlayingDetails = "BPM — • Mapper —";
+                NowPlayingDetails = "BPM Ã¢â‚¬â€ Ã¢â‚¬Â¢ Mapper Ã¢â‚¬â€";
                 NowPlayingBackgroundPath = string.Empty;
                 IsModifiedSelectedTrack = false;
                 ApplyButtonText = "Apply to Beatmap (Ranked)";
@@ -522,7 +609,7 @@ namespace Resonance.ViewModels
 
             NowPlayingTitle = track.DisplayTitle;
             NowPlayingArtist = track.DisplayArtist;
-            NowPlayingDetails = $"{track.DisplayBpm} • {track.DisplayMapper}";
+            NowPlayingDetails = $"{track.DisplayBpm} Ã¢â‚¬Â¢ {track.DisplayMapper}";
             NowPlayingBackgroundPath = track.BackgroundFullPath;
             IsModifiedSelectedTrack = track.IsModified;
             ApplyButtonText = track.IsModified ? "Restore Original" : "Apply to Beatmap (Ranked)";
@@ -570,7 +657,7 @@ namespace Resonance.ViewModels
 
         private void StartWatcher()
         {
-            string songsPath = _settingsService.Settings.SongsPath;
+            string songsPath = AppPaths.ResolveLazerDataPath(_settingsService.Settings.SongsPath);
             if (!string.IsNullOrWhiteSpace(songsPath) && Directory.Exists(songsPath))
             {
                 _watcherService.Start(songsPath);
@@ -589,5 +676,262 @@ namespace Resonance.ViewModels
                 }
             });
         }
+
+        [RelayCommand]
+        private async Task ApplyOrRestoreCurrentTrack()
+        {
+            if (SelectedTrack == null || IsApplying)
+            {
+                return;
+            }
+
+            if (SelectedTrack.IsModified)
+            {
+                await RestoreSelectedTrackAsync();
+            }
+            else
+            {
+                await ApplySelectedTrackAsync();
+            }
+        }
+
+        private async Task ApplySelectedTrackAsync()
+        {
+            if (SelectedTrack == null)
+            {
+                return;
+            }
+
+            string ffmpegPath = _settingsService.Settings.FfmpegPath;
+            if (string.IsNullOrWhiteSpace(ffmpegPath) || !File.Exists(ffmpegPath))
+            {
+                FfmpegService.FfmpegStatus status = await _ffmpegService.ProbeAsync(ffmpegPath);
+                if (!status.IsAvailable)
+                {
+                    ActionStatusMessage = "FFmpeg not found. Open Settings and configure ffmpeg.exe before applying.";
+                    ScanStatus = ActionStatusMessage;
+                    return;
+                }
+
+                ffmpegPath = status.ResolvedPath;
+                _settingsService.Settings.FfmpegPath = ffmpegPath;
+                await _settingsService.SaveAsync();
+            }
+
+            Track track = SelectedTrack;
+            AudioPreset preset = new AudioPreset
+            {
+                Name = SelectedPreset?.Name ?? "Custom",
+                PitchSemitones = PitchSemitones,
+                Tempo = Tempo,
+                PunchPercent = PunchPercent,
+                ReverbMixPercent = ReverbMixPercent,
+                IsBuiltIn = false
+            };
+
+            bool proceed = true;
+            while (proceed)
+            {
+                try
+                {
+                    IsApplying = true;
+                    ActionStatusMessage = "Rendering preset and applying to beatmap audio...";
+                    ScanStatus = ActionStatusMessage;
+
+                    // If we are currently previewing this same file, stop playback to avoid file lock.
+                    if (_audioPlayerService.IsLoaded && string.Equals(_audioPlayerService.CurrentPath, track.AudioFullPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _audioPlayerService.StopAndDispose();
+                        IsPlaying = false;
+                        _positionTimer.Stop();
+                    }
+
+                    FfmpegService.FfmpegStatus ffmpegStatus = await _ffmpegService.ProbeAsync(ffmpegPath);
+                    bool supportsRubberband = ffmpegStatus.SupportsRubberband;
+                    string resolvedFfmpeg = ffmpegStatus.IsAvailable ? ffmpegStatus.ResolvedPath : ffmpegPath;
+
+                    await Task.Run(async () =>
+                    {
+                        ModifiedTrackRecord backup = await _vaultService.EnsureBackupAsync(track);
+                        await _audioRenderService.RenderFileAsync(backup.VaultPath, track.AudioFullPath, preset, resolvedFfmpeg, supportsRubberband, CancellationToken.None);
+
+                        backup.PresetName = preset.Name;
+                        backup.PitchSemitones = preset.PitchSemitones;
+                        backup.Tempo = preset.Tempo;
+                        backup.PunchPercent = preset.PunchPercent;
+                        backup.ModifiedUtc = DateTime.UtcNow;
+                        backup.DisplayName = $"{track.DisplayArtist} - {track.DisplayTitle}";
+                        await _databaseService.UpsertModifiedTrackAsync(backup);
+                        await _databaseService.SetTrackModifiedStateAsync(track.FolderPath, track.AudioFilename, true, preset.Name);
+                    });
+
+                    track.IsModified = true;
+                    track.ActivePresetName = preset.Name;
+                    UpdateTrackInCollections(track);
+                    UpdateNowPlaying(track);
+
+                    ActionStatusMessage = "Done! Reload the map in osu!lazer (re-enter the song or restart playback) to hear the change.";
+                    ScanStatus = ActionStatusMessage;
+                    return;
+                }
+                catch (IOException ex)
+                {
+                    IsApplying = false;
+                    bool retry = AskRetry($"The audio file is locked (osu! may be using it).\n\n{ex.Message}\n\nClose osu! or wait, then retry.");
+                    if (!retry)
+                    {
+                        ActionStatusMessage = "Apply canceled because the file is locked.";
+                        ScanStatus = ActionStatusMessage;
+                        return;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    IsApplying = false;
+                    ActionStatusMessage = $"Apply failed: {ex.Message}";
+                    ScanStatus = ActionStatusMessage;
+                    return;
+                }
+                finally
+                {
+                    IsApplying = false;
+                }
+            }
+        }
+
+        private async Task RestoreSelectedTrackAsync()
+        {
+            if (SelectedTrack == null)
+            {
+                return;
+            }
+
+            Track track = SelectedTrack;
+            bool proceed = true;
+            while (proceed)
+            {
+                try
+                {
+                    IsApplying = true;
+                    ActionStatusMessage = "Restoring original audio from Vault...";
+                    ScanStatus = ActionStatusMessage;
+
+                    if (_audioPlayerService.IsLoaded && string.Equals(_audioPlayerService.CurrentPath, track.AudioFullPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _audioPlayerService.StopAndDispose();
+                        IsPlaying = false;
+                        _positionTimer.Stop();
+                    }
+
+                    ModifiedTrackRecord? record = await _databaseService.GetModifiedTrackAsync(track.FolderPath, track.AudioFilename);
+                    if (record == null)
+                    {
+                        track.IsModified = false;
+                        track.ActivePresetName = string.Empty;
+                        UpdateTrackInCollections(track);
+                        UpdateNowPlaying(track);
+                        ActionStatusMessage = "No vault record found for this track.";
+                        ScanStatus = ActionStatusMessage;
+                        return;
+                    }
+
+                    await Task.Run(() => _vaultService.RestoreAsync(record));
+
+                    track.IsModified = false;
+                    track.ActivePresetName = string.Empty;
+                    UpdateTrackInCollections(track);
+                    UpdateNowPlaying(track);
+
+                    ActionStatusMessage = "Original audio restored. Reload the map in osu!lazer to hear the change.";
+                    ScanStatus = ActionStatusMessage;
+                    return;
+                }
+                catch (IOException ex)
+                {
+                    IsApplying = false;
+                    bool retry = AskRetry($"The audio file is locked (osu! may be using it).\n\n{ex.Message}\n\nClose osu! or wait, then retry.");
+                    if (!retry)
+                    {
+                        ActionStatusMessage = "Restore canceled because the file is locked.";
+                        ScanStatus = ActionStatusMessage;
+                        return;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    IsApplying = false;
+                    ActionStatusMessage = $"Restore failed: {ex.Message}";
+                    ScanStatus = ActionStatusMessage;
+                    return;
+                }
+                finally
+                {
+                    IsApplying = false;
+                }
+            }
+        }
+
+        private void UpdateTrackInCollections(Track track)
+        {
+            for (int i = 0; i < _allTracks.Count; i++)
+            {
+                if (string.Equals(_allTracks[i].FolderPath, track.FolderPath, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(_allTracks[i].AudioFilename, track.AudioFilename, StringComparison.OrdinalIgnoreCase))
+                {
+                    _allTracks[i].IsModified = track.IsModified;
+                    _allTracks[i].ActivePresetName = track.ActivePresetName;
+                    break;
+                }
+            }
+
+            ApplyFilter();
+
+            // Reselect the same track instance if present in filtered collection.
+            Track? match = Tracks.FirstOrDefault(t =>
+                string.Equals(t.FolderPath, track.FolderPath, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(t.AudioFilename, track.AudioFilename, StringComparison.OrdinalIgnoreCase));
+            if (match != null)
+            {
+                SelectedTrack = match;
+            }
+        }
+
+        private static bool AskRetry(string message)
+        {
+            System.Windows.MessageBoxResult result = System.Windows.MessageBox.Show(
+                message,
+                "Resonance - File Locked",
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Warning);
+            return result == System.Windows.MessageBoxResult.Yes;
+        }
+
+        private static void Log(string msg)
+        {
+            try
+            {
+                string logPath = System.IO.Path.Combine(AppPaths.AppDataRoot, "debug.log");
+                System.IO.File.AppendAllText(logPath, DateTime.Now.ToString("HH:mm:ss.fff") + " " + msg + Environment.NewLine);
+            }
+            catch
+            {
+                // Never fail playback because of logging.
+            }
+        }
+
+        public void Dispose()
+        {
+            _positionTimer.Stop();
+            _positionTimer.Tick -= PositionTimer_Tick;
+            _watcherService.LibraryChanged -= WatcherService_LibraryChanged;
+            _watcherService.Dispose();
+
+            _scanCts?.Cancel();
+            _scanCts?.Dispose();
+            _scanCts = null;
+
+            _audioPlayerService.Dispose();
+        }
     }
 }
+

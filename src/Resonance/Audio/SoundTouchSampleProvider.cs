@@ -1,4 +1,4 @@
-using NAudio.Wave;
+﻿using NAudio.Wave;
 using SoundTouch;
 
 namespace Resonance.Audio
@@ -68,7 +68,7 @@ namespace Resonance.Audio
                     {
                         int received = _processor.ReceiveSamples(_processBuffer, toRead);
                         int floatsToCopy = received * _channelCount;
-                        Array.Copy(_processBuffer, 0, buffer, offset + samplesReadTotal, floatsToCopy);
+                        Buffer.BlockCopy(_processBuffer, 0, buffer, (offset + samplesReadTotal) * sizeof(float), floatsToCopy * sizeof(float));
                         samplesReadTotal += floatsToCopy;
                         continue;
                     }
@@ -81,7 +81,7 @@ namespace Resonance.Audio
                     if (flushed > 0)
                     {
                         int floatsToCopy = flushed * _channelCount;
-                        Array.Copy(_processBuffer, 0, buffer, offset + samplesReadTotal, floatsToCopy);
+                        Buffer.BlockCopy(_processBuffer, 0, buffer, (offset + samplesReadTotal) * sizeof(float), floatsToCopy * sizeof(float));
                         samplesReadTotal += floatsToCopy;
                         continue;
                     }
@@ -130,3 +130,4 @@ namespace Resonance.Audio
         }
     }
 }
+
