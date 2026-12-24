@@ -168,19 +168,19 @@
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        Foreground="{StaticResource BrushAccent}" />
-                            <Image Source="{Binding Deck.NowPlayingBackgroundPath}"
+                            <Image Source="{Binding ActiveNowPlayingBackgroundPath}"
                                    Stretch="UniformToFill" />
                         </Grid>
                     </Border>
                     <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                         <TextBlock x:Name="textviewNowPlayingTitle"
-                                   Text="{Binding Deck.NowPlayingTitle}"
+                                   Text="{Binding ActiveNowPlayingTitle}"
                                    FontWeight="SemiBold"
                                    FontSize="15"
                                    TextTrimming="CharacterEllipsis"
                                    MaxWidth="240" />
                         <TextBlock x:Name="textviewNowPlayingArtist"
-                                   Text="{Binding Deck.NowPlayingArtist}"
+                                   Text="{Binding ActiveNowPlayingArtist}"
                                    Foreground="{StaticResource BrushTextMuted}"
                                    FontSize="12"
                                    Margin="0,3,0,0"
@@ -204,10 +204,6 @@
                                 Margin="0,0,10,0"
                                 Padding="28,10"
                                 FontSize="14" />
-                        <Button x:Name="buttonStop"
-                                Content="■ Stop"
-                                Command="{Binding Deck.StopCommand}"
-                                Padding="14,8" />
                     </StackPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -256,23 +252,51 @@
                                 LargeChange="0.1"
                                 Value="{Binding Deck.Volume, Mode=TwoWay}" />
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button x:Name="buttonApplyPreset"
-                                Content="Apply Preset"
-                                Style="{StaticResource AccentButtonStyle}"
-                                IsEnabled="{Binding Deck.CanApplyCurrentPreset}"
-                                Command="{Binding Deck.ApplyCurrentPresetCommand}"
-                                Padding="18,10"
-                                Margin="0,0,8,0"
-                                ToolTip="Render the current preset to the beatmap audio. Uses the original backup when available. Never touches .osu files." />
-                        <Button x:Name="buttonRestoreOriginal"
-                                Content="Restore Original"
-                                IsEnabled="{Binding Deck.IsNotApplying}"
-                                Command="{Binding Deck.RestoreOriginalCommand}"
-                                Visibility="{Binding Deck.IsModifiedSelectedTrack, Converter={StaticResource BoolToVisibilityConverter}}"
-                                Padding="18,10"
-                                ToolTip="Restore the original audio from the vault backup." />
-                    </StackPanel>
+                    <Grid HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsListenActive}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Button x:Name="buttonApplyPreset"
+                                    Content="Apply Preset"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    IsEnabled="{Binding Deck.CanApplyCurrentPreset}"
+                                    Command="{Binding Deck.ApplyCurrentPresetCommand}"
+                                    Padding="18,10"
+                                    Margin="0,0,8,0"
+                                    ToolTip="Render the current preset to the beatmap audio. Uses the original backup when available. Never touches .osu files." />
+                            <Button x:Name="buttonRestoreOriginal"
+                                    Content="Restore Original"
+                                    IsEnabled="{Binding Deck.IsNotApplying}"
+                                    Command="{Binding Deck.RestoreOriginalCommand}"
+                                    Visibility="{Binding Deck.IsModifiedSelectedTrack, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    Padding="18,10"
+                                    ToolTip="Restore the original audio from the vault backup." />
+                        </StackPanel>
+                        <WrapPanel HorizontalAlignment="Right">
+                            <WrapPanel.Style>
+                                <Style TargetType="WrapPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsListenActive}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </WrapPanel.Style>
+                            <Button Content="⏮ Prev" Command="{Binding Listen.PreviousCommand}" Margin="0,0,8,0" Padding="12,8" />
+                            <Button Content="🔀 Shuffle" Command="{Binding Listen.ShufflePlayCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" Padding="12,8" />
+                            <Button Content="⏭ Next" Command="{Binding Listen.NextCommand}" Margin="0,0,8,0" Padding="12,8" />
+                            <Button Content="Repeat" Command="{Binding Listen.ToggleRepeatCommand}" Padding="12,8" />
+                        </WrapPanel>
+                    </Grid>
                 </StackPanel>
             </Grid>
         </Border>

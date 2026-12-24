@@ -37,11 +37,13 @@ CREATE TABLE IF NOT EXISTS Tracks (
     Creator TEXT NOT NULL,
     Source TEXT NOT NULL,
     BackgroundImage TEXT NOT NULL,
+    VideoFilename TEXT NOT NULL DEFAULT '',
     PreviewTimeMs INTEGER NOT NULL,
     Bpm REAL NOT NULL,
     Difficulties TEXT NOT NULL,
     AudioFullPath TEXT NOT NULL,
     BackgroundFullPath TEXT NOT NULL,
+    VideoFullPath TEXT NOT NULL DEFAULT '',
     LastScannedUtc TEXT NOT NULL,
     IsModified INTEGER NOT NULL DEFAULT 0,
     ActivePresetName TEXT NOT NULL DEFAULT ''
@@ -75,12 +77,51 @@ CREATE TABLE IF NOT EXISTS Presets (
     IsBuiltIn INTEGER NOT NULL
 );";
                 await command.ExecuteNonQueryAsync();
+                await EnsureTracksMigrationAsync(connection);
                 await EnsureModifiedTracksMigrationAsync(connection);
                 await EnsureBuiltInPresetsAsync(connection);
             }
             finally
             {
                 _gate.Release();
+            }
+        }
+
+        private static async Task EnsureTracksMigrationAsync(SqliteConnection connection)
+        {
+            try
+            {
+                using SqliteCommand check = connection.CreateCommand();
+                check.CommandText = "PRAGMA table_info(Tracks);";
+                bool hasVideoFilename = false;
+                bool hasVideoFullPath = false;
+                using (SqliteDataReader reader = await check.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        string name = reader.GetString(1);
+                        if (string.Equals(name, "VideoFilename", StringComparison.OrdinalIgnoreCase)) hasVideoFilename = true;
+                        if (string.Equals(name, "VideoFullPath", StringComparison.OrdinalIgnoreCase)) hasVideoFullPath = true;
+                    }
+                }
+
+                if (!hasVideoFilename)
+                {
+                    using SqliteCommand alter = connection.CreateCommand();
+                    alter.CommandText = "ALTER TABLE Tracks ADD COLUMN VideoFilename TEXT NOT NULL DEFAULT '';";
+                    await alter.ExecuteNonQueryAsync();
+                }
+
+                if (!hasVideoFullPath)
+                {
+                    using SqliteCommand alter = connection.CreateCommand();
+                    alter.CommandText = "ALTER TABLE Tracks ADD COLUMN VideoFullPath TEXT NOT NULL DEFAULT '';";
+                    await alter.ExecuteNonQueryAsync();
+                }
+            }
+            catch
+            {
+                // best effort
             }
         }
 
@@ -134,7 +175,7 @@ WHERE NOT EXISTS (SELECT 1 FROM Presets WHERE Name = $name);";
                 await connection.OpenAsync();
                 using SqliteCommand command = connection.CreateCommand();
                 command.CommandText = @"SELECT Id, FolderPath, AudioFilename, Title, TitleUnicode, Artist, ArtistUnicode, Creator, Source, BackgroundImage,
-PreviewTimeMs, Bpm, Difficulties, AudioFullPath, BackgroundFullPath, LastScannedUtc, IsModified, ActivePresetName
+VideoFilename, PreviewTimeMs, Bpm, Difficulties, AudioFullPath, BackgroundFullPath, VideoFullPath, LastScannedUtc, IsModified, ActivePresetName
 FROM Tracks ORDER BY TitleUnicode COLLATE NOCASE, Title COLLATE NOCASE;";
                 using SqliteDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
@@ -164,8 +205,8 @@ FROM Tracks ORDER BY TitleUnicode COLLATE NOCASE, Title COLLATE NOCASE;";
                     command.Transaction = transaction;
                     command.CommandText = @"
 INSERT INTO Tracks (FolderPath, AudioFilename, Title, TitleUnicode, Artist, ArtistUnicode, Creator, Source, BackgroundImage,
-    PreviewTimeMs, Bpm, Difficulties, AudioFullPath, BackgroundFullPath, LastScannedUtc, IsModified, ActivePresetName)
-VALUES ($folder, $audio, $title, $titleU, $artist, $artistU, $creator, $source, $bg, $preview, $bpm, $diffs, $audioFull, $bgFull, $scanned, $modified, $preset)
+    VideoFilename, PreviewTimeMs, Bpm, Difficulties, AudioFullPath, BackgroundFullPath, VideoFullPath, LastScannedUtc, IsModified, ActivePresetName)
+VALUES ($folder, $audio, $title, $titleU, $artist, $artistU, $creator, $source, $bg, $video, $preview, $bpm, $diffs, $audioFull, $bgFull, $videoFull, $scanned, $modified, $preset)
 ON CONFLICT(FolderPath, AudioFilename) DO UPDATE SET
     Title = excluded.Title,
     TitleUnicode = excluded.TitleUnicode,
@@ -174,11 +215,13 @@ ON CONFLICT(FolderPath, AudioFilename) DO UPDATE SET
     Creator = excluded.Creator,
     Source = excluded.Source,
     BackgroundImage = excluded.BackgroundImage,
+    VideoFilename = excluded.VideoFilename,
     PreviewTimeMs = excluded.PreviewTimeMs,
     Bpm = excluded.Bpm,
     Difficulties = excluded.Difficulties,
     AudioFullPath = excluded.AudioFullPath,
     BackgroundFullPath = excluded.BackgroundFullPath,
+    VideoFullPath = excluded.VideoFullPath,
     LastScannedUtc = excluded.LastScannedUtc;";
                     command.Parameters.AddWithValue("$folder", track.FolderPath);
                     command.Parameters.AddWithValue("$audio", track.AudioFilename);
@@ -189,11 +232,13 @@ ON CONFLICT(FolderPath, AudioFilename) DO UPDATE SET
                     command.Parameters.AddWithValue("$creator", track.Creator ?? string.Empty);
                     command.Parameters.AddWithValue("$source", track.Source ?? string.Empty);
                     command.Parameters.AddWithValue("$bg", track.BackgroundImage ?? string.Empty);
+                    command.Parameters.AddWithValue("$video", track.VideoFilename ?? string.Empty);
                     command.Parameters.AddWithValue("$preview", track.PreviewTimeMs);
                     command.Parameters.AddWithValue("$bpm", track.Bpm);
                     command.Parameters.AddWithValue("$diffs", track.Difficulties ?? string.Empty);
                     command.Parameters.AddWithValue("$audioFull", track.AudioFullPath ?? string.Empty);
                     command.Parameters.AddWithValue("$bgFull", track.BackgroundFullPath ?? string.Empty);
+                    command.Parameters.AddWithValue("$videoFull", track.VideoFullPath ?? string.Empty);
                     command.Parameters.AddWithValue("$scanned", track.LastScannedUtc.ToString("o"));
                     command.Parameters.AddWithValue("$modified", track.IsModified ? 1 : 0);
                     command.Parameters.AddWithValue("$preset", track.ActivePresetName ?? string.Empty);
@@ -241,11 +286,13 @@ VALUES ($folder, $audio, $title, $titleU, $artist, $artistU, $creator, $source, 
                     command.Parameters.AddWithValue("$creator", track.Creator ?? string.Empty);
                     command.Parameters.AddWithValue("$source", track.Source ?? string.Empty);
                     command.Parameters.AddWithValue("$bg", track.BackgroundImage ?? string.Empty);
+                    command.Parameters.AddWithValue("$video", track.VideoFilename ?? string.Empty);
                     command.Parameters.AddWithValue("$preview", track.PreviewTimeMs);
                     command.Parameters.AddWithValue("$bpm", track.Bpm);
                     command.Parameters.AddWithValue("$diffs", track.Difficulties ?? string.Empty);
                     command.Parameters.AddWithValue("$audioFull", track.AudioFullPath ?? string.Empty);
                     command.Parameters.AddWithValue("$bgFull", track.BackgroundFullPath ?? string.Empty);
+                    command.Parameters.AddWithValue("$videoFull", track.VideoFullPath ?? string.Empty);
                     command.Parameters.AddWithValue("$scanned", track.LastScannedUtc.ToString("o"));
                     command.Parameters.AddWithValue("$modified", track.IsModified ? 1 : 0);
                     command.Parameters.AddWithValue("$preset", track.ActivePresetName ?? string.Empty);
@@ -512,16 +559,19 @@ WHERE FolderPath = $folder AND AudioFilename = $audio;";
                 Creator = reader.GetString(7),
                 Source = reader.GetString(8),
                 BackgroundImage = reader.GetString(9),
-                PreviewTimeMs = reader.GetInt32(10),
-                Bpm = reader.GetDouble(11),
-                Difficulties = reader.GetString(12),
-                AudioFullPath = reader.GetString(13),
-                BackgroundFullPath = reader.GetString(14),
-                LastScannedUtc = DateTime.TryParse(reader.GetString(15), out DateTime scanned) ? scanned : DateTime.MinValue,
-                IsModified = reader.GetInt64(16) != 0,
-                ActivePresetName = reader.GetString(17)
+                VideoFilename = reader.GetString(10),
+                PreviewTimeMs = reader.GetInt32(11),
+                Bpm = reader.GetDouble(12),
+                Difficulties = reader.GetString(13),
+                AudioFullPath = reader.GetString(14),
+                BackgroundFullPath = reader.GetString(15),
+                VideoFullPath = reader.GetString(16),
+                LastScannedUtc = DateTime.TryParse(reader.GetString(17), out DateTime scanned) ? scanned : DateTime.MinValue,
+                IsModified = reader.GetInt64(18) != 0,
+                ActivePresetName = reader.GetString(19)
             };
         }
     }
 }
+
 

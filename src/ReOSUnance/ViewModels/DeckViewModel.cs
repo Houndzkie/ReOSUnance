@@ -107,6 +107,22 @@ namespace ReOSUnance.ViewModels
         private bool isModifiedSelectedTrack;
 
         [ObservableProperty]
+        private bool showVideoBackground = true;
+
+        [ObservableProperty]
+        private string currentVideoPath = string.Empty;
+
+        public bool HasVideoBackground => !string.IsNullOrWhiteSpace(CurrentVideoPath) && File.Exists(CurrentVideoPath);
+        public bool ShouldShowVideoBackground => HasVideoBackground && ShowVideoBackground;
+
+        partial void OnShowVideoBackgroundChanged(bool value) => OnPropertyChanged(nameof(ShouldShowVideoBackground));
+        partial void OnCurrentVideoPathChanged(string value)
+        {
+            OnPropertyChanged(nameof(HasVideoBackground));
+            OnPropertyChanged(nameof(ShouldShowVideoBackground));
+        }
+
+        [ObservableProperty]
         private string applyButtonText = "Apply to Beatmap (Ranked)";
 
         [ObservableProperty]

@@ -61,7 +61,7 @@
                             </StackPanel>
                             <Button Grid.Column="1"
                                     Content="Restore"
-                                    Command="{Binding DataContext.RestoreTrackCommand, ElementName=listboxModifiedTracks}"
+                                    Command="{Binding DataContext.RestoreTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}"
                                     VerticalAlignment="Center"
                                     Margin="12,0,0,0" />

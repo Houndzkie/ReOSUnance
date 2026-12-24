@@ -38,6 +38,26 @@ namespace ReOSUnance.ViewModels
         [ObservableProperty]
         private string nowPlaying = "Nothing playing";
 
+        [ObservableProperty]
+        private string nowPlayingTitle = "Nothing playing";
+
+        [ObservableProperty]
+        private string nowPlayingArtist = "Listen mode";
+
+        [ObservableProperty]
+        private string nowPlayingBackgroundPath = string.Empty;
+
+        [ObservableProperty]
+        private bool showVideoBackground = true;
+
+        [ObservableProperty]
+        private string currentVideoPath = string.Empty;
+
+        public bool HasVideoBackground => !string.IsNullOrWhiteSpace(CurrentVideoPath) && File.Exists(CurrentVideoPath);
+        public bool ShouldShowVideoBackground => HasVideoBackground && ShowVideoBackground;
+        partial void OnShowVideoBackgroundChanged(bool value) => OnPropertyChanged(nameof(ShouldShowVideoBackground));
+        partial void OnCurrentVideoPathChanged(string value) { OnPropertyChanged(nameof(HasVideoBackground)); OnPropertyChanged(nameof(ShouldShowVideoBackground)); }
+
         public ListenViewModel(DatabaseService databaseService, AudioPlayerService audioPlayerService)
         {
             _databaseService = databaseService;
@@ -206,8 +226,17 @@ namespace ReOSUnance.ViewModels
 
                 _audioPlayerService.StopAndDispose();
                 _audioPlayerService.LoadAsync(track.AudioFullPath, _audioPlayerService.Volume).GetAwaiter().GetResult();
+                // Listen mode should play the file as-is (saved/applied audio) without Deck DSP preview effects.
+                _audioPlayerService.SetPitch(0);
+                _audioPlayerService.SetTempo(1.0);
+                _audioPlayerService.SetPunch(0);
+                _audioPlayerService.SetReverbMix(0);
                 _audioPlayerService.Play();
+                CurrentVideoPath = track.VideoFullPath ?? string.Empty;
                 NowPlaying = $"{track.DisplayArtist} - {track.DisplayTitle}";
+                NowPlayingTitle = track.DisplayTitle;
+                NowPlayingArtist = track.DisplayArtist;
+                NowPlayingBackgroundPath = track.BackgroundFullPath ?? string.Empty;
                 StatusMessage = $"Playing: {NowPlaying}";
             }
             catch (Exception ex)
@@ -278,5 +307,7 @@ namespace ReOSUnance.ViewModels
         }
     }
 }
+
+
 
 

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ReOSUnance")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0+1ec4a68af51918bccb0168226f0a72ae1eebea52")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0+b15ad4635f1b2a35a4103e70f6e2d0912a583fcf")]
 [assembly: System.Reflection.AssemblyProductAttribute("ReOSUnance")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ReOSUnance")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.1.0.0")]

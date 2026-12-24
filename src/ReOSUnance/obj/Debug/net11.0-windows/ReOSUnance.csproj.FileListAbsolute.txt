@@ -89,8 +89,6 @@ C:\Users\helge\Desktop\Personal Projects\ReOSUnance\src\ReOSUnance\obj\Debug\net
 C:\Users\helge\Desktop\Personal Projects\ReOSUnance\src\ReOSUnance\obj\Debug\net11.0-windows\ReOSUnance.AssemblyInfo.cs
 C:\Users\helge\Desktop\Personal Projects\ReOSUnance\src\ReOSUnance\obj\Debug\net11.0-windows\ReOSUnance.csproj.CoreCompileInputs.cache
 C:\Users\helge\Desktop\Personal Projects\ReOSUnance\src\ReOSUnance\obj\Debug\net11.0-windows\ReOSUnance.sourcelink.json
-C:\Users\helge\Desktop\Personal Projects\ReOSUnance\src\ReOSUnance\obj\Debug\net11.0-windows\ReOSUnance.csproj.Fody.CopyLocal.cache
-C:\Users\helge\Desktop\Personal Projects\ReOSUnance\src\ReOSUnance\obj\Debug\net11.0-windows\ReOSUnance.csproj.Fody.RuntimeCopyLocal.cache
 C:\Users\helge\Desktop\Personal Projects\ReOSUnance\src\ReOSUnance\obj\Debug\net11.0-windows\ReOSUnance.csproj.Up2Date
 C:\Users\helge\Desktop\Personal Projects\ReOSUnance\src\ReOSUnance\obj\Debug\net11.0-windows\ReOSUnance.dll
 C:\Users\helge\Desktop\Personal Projects\ReOSUnance\src\ReOSUnance\obj\Debug\net11.0-windows\refint\ReOSUnance.dll

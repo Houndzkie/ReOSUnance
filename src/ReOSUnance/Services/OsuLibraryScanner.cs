@@ -180,6 +180,22 @@ namespace ReOSUnance.Services
                 }
             }
 
+            string videoFilename = string.Empty;
+            string videoFullPath = string.Empty;
+            foreach (KeyValuePair<string, string> kv in fileMap)
+            {
+                string ext = Path.GetExtension(kv.Key);
+                if (IsVideoExtension(ext) && File.Exists(kv.Value))
+                {
+                    // Prefer the largest video file if multiple exist.
+                    if (string.IsNullOrWhiteSpace(videoFullPath) || new FileInfo(kv.Value).Length > new FileInfo(videoFullPath).Length)
+                    {
+                        videoFilename = kv.Key;
+                        videoFullPath = kv.Value;
+                    }
+                }
+            }
+
             double bpm = 0;
             foreach (IRealmObjectBase b in beatmaps)
             {
@@ -219,11 +235,13 @@ namespace ReOSUnance.Services
                 Creator = creator ?? string.Empty,
                 Source = source ?? string.Empty,
                 BackgroundImage = backgroundFilename ?? string.Empty,
+                VideoFilename = videoFilename,
                 PreviewTimeMs = previewTime < 0 ? 0 : previewTime,
                 Bpm = bpm,
                 Difficulties = string.Join(", ", difficulties),
                 AudioFullPath = audioFullPath,
                 BackgroundFullPath = backgroundFullPath,
+                VideoFullPath = videoFullPath,
                 LastScannedUtc = DateTime.UtcNow,
                 IsModified = false,
                 ActivePresetName = string.Empty
@@ -306,6 +324,19 @@ namespace ReOSUnance.Services
             {
                 return null;
             }
+        }
+
+        private static bool IsVideoExtension(string? ext)
+        {
+            if (string.IsNullOrWhiteSpace(ext)) return false;
+            return ext.Equals(".mp4", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".avi", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".flv", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".wmv", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".m4v", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".webm", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".mpg", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".mpeg", StringComparison.OrdinalIgnoreCase);
         }
 
         private static string GetString(dynamic? obj, string propertyName)
@@ -404,6 +435,7 @@ namespace ReOSUnance.Services
         }
     }
 }
+
 
 
 

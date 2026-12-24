@@ -161,6 +161,15 @@
                             <BlurEffect Radius="16" />
                         </Image.Effect>
                     </Image>
+                    <MediaElement x:Name="mediaVideoBackground"
+                                  Source="{Binding CurrentVideoPath}"
+                                  LoadedBehavior="Manual"
+                                  UnloadedBehavior="Stop"
+                                  Stretch="UniformToFill"
+                                  IsMuted="True"
+                                  Opacity="0.72"
+                                  Visibility="{Binding ShouldShowVideoBackground, Converter={StaticResource BoolToVisibilityConverter}}"
+                                  MediaEnded="MediaVideoBackground_MediaEnded" />
                     <Rectangle>
                         <Rectangle.Fill>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -357,10 +366,12 @@
                                     Content="Save Custom Preset"
                                     Margin="10,0,0,0"
                                     Command="{Binding SaveCustomPresetCommand}" />
-                            <TextBlock Text="Move the sliders, then save your own vibe."
-                                       Foreground="{StaticResource BrushTextMuted}"
-                                       VerticalAlignment="Center"
-                                       Margin="14,0,0,0" />
+                            <CheckBox Content="Show video background"
+                                      IsChecked="{Binding ShowVideoBackground, Mode=TwoWay}"
+                                      Visibility="{Binding HasVideoBackground, Converter={StaticResource BoolToVisibilityConverter}}"
+                                      VerticalAlignment="Center"
+                                      Margin="14,0,0,0"
+                                      Foreground="{StaticResource BrushTextMuted}" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -369,6 +380,7 @@
         </Grid>
     </Grid>
 </UserControl>
+
 
 
 

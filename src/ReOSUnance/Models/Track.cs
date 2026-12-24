@@ -1,4 +1,6 @@
-﻿namespace ReOSUnance.Models
+﻿using System.IO;
+
+namespace ReOSUnance.Models
 {
     public sealed class Track
     {
@@ -12,14 +14,17 @@
         public string Creator { get; set; } = string.Empty;
         public string Source { get; set; } = string.Empty;
         public string BackgroundImage { get; set; } = string.Empty;
+        public string VideoFilename { get; set; } = string.Empty;
         public int PreviewTimeMs { get; set; }
         public double Bpm { get; set; }
         public string Difficulties { get; set; } = string.Empty;
         public string AudioFullPath { get; set; } = string.Empty;
         public string BackgroundFullPath { get; set; } = string.Empty;
+        public string VideoFullPath { get; set; } = string.Empty;
         public DateTime LastScannedUtc { get; set; }
         public bool IsModified { get; set; }
         public string ActivePresetName { get; set; } = string.Empty;
+        public bool HasVideo => !string.IsNullOrWhiteSpace(VideoFullPath) && File.Exists(VideoFullPath);
 
         public string DisplayTitle => !string.IsNullOrWhiteSpace(Title) ? Title : TitleUnicode;
         public string DisplayArtist => !string.IsNullOrWhiteSpace(Artist) ? Artist : ArtistUnicode;
