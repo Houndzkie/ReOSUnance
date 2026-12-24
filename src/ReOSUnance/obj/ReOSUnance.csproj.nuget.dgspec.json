@@ -52,6 +52,14 @@
               "target": "Package",
               "version": "[8.4.0, )"
             },
+            "Flyleaf.FFmpeg": {
+              "target": "Package",
+              "version": "[9.0.1, )"
+            },
+            "FlyleafLib.Controls.WPF": {
+              "target": "Package",
+              "version": "[1.8.0, )"
+            },
             "Microsoft.Data.Sqlite": {
               "target": "Package",
               "version": "[9.0.0, )"

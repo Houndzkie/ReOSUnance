@@ -18,10 +18,133 @@
           "buildTransitive/CommunityToolkit.Mvvm.targets": {}
         }
       },
+      "Dragablz/0.0.3.234": {
+        "type": "package",
+        "compile": {
+          "lib/netcoreapp3.0/Dragablz.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/netcoreapp3.0/Dragablz.dll": {
+            "related": ".pdb;.xml"
+          }
+        }
+      },
+      "Flyleaf.FFmpeg/9.0.1": {
+        "type": "package",
+        "dependencies": {
+          "Flyleaf.FFmpeg.ABI": "9.0.0"
+        },
+        "compile": {
+          "lib/net10.0/Flyleaf.FFmpeg.dll": {}
+        },
+        "runtime": {
+          "lib/net10.0/Flyleaf.FFmpeg.dll": {}
+        }
+      },
+      "Flyleaf.FFmpeg.ABI/9.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Flyleaf.FFmpeg.ABI.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Flyleaf.FFmpeg.ABI.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "FlyleafLib/3.12.0": {
+        "type": "package",
+        "dependencies": {
+          "Flyleaf.FFmpeg.ABI": "9.0.0",
+          "Vortice.D3DCompiler": "3.8.3",
+          "Vortice.Direct3D11": "3.8.3",
+          "Vortice.DirectComposition": "3.8.3",
+          "Vortice.Mathematics": "2.1.1",
+          "Vortice.MediaFoundation": "3.8.3",
+          "Vortice.XAudio2": "3.8.3"
+        },
+        "compile": {
+          "lib/net10.0-windows7.0/FlyleafLib.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/FlyleafLib.dll": {
+            "related": ".xml"
+          }
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App"
+        ]
+      },
+      "FlyleafLib.Controls.WPF/1.8.0": {
+        "type": "package",
+        "dependencies": {
+          "Dragablz": "0.0.3.234",
+          "FlyleafLib": "[3.12.0, 3.13.0)",
+          "MaterialDesignThemes": "5.4.1-ci1521",
+          "WpfColorFontDialog": "1.0.9"
+        },
+        "compile": {
+          "lib/net10.0-windows7.0/FlyleafLib.Controls.WPF.dll": {}
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/FlyleafLib.Controls.WPF.dll": {}
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App"
+        ]
+      },
       "Fody/6.9.1": {
         "type": "package",
         "build": {
           "build/Fody.targets": {}
+        }
+      },
+      "MaterialDesignColors/5.4.1-ci1521": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0-windows7.0/MaterialDesignColors.dll": {}
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/MaterialDesignColors.dll": {}
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App.WPF"
+        ]
+      },
+      "MaterialDesignThemes/5.4.1-ci1521": {
+        "type": "package",
+        "dependencies": {
+          "MaterialDesignColors": "5.4.1-ci1521",
+          "Microsoft.Xaml.Behaviors.Wpf": "1.1.142"
+        },
+        "compile": {
+          "lib/net10.0-windows7.0/MaterialDesignThemes.Wpf.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/MaterialDesignThemes.Wpf.dll": {
+            "related": ".xml"
+          }
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App.WPF"
+        ],
+        "contentFiles": {
+          "contentFiles/any/any/_._": {
+            "buildAction": "None",
+            "codeLanguage": "any",
+            "copyToOutput": false
+          }
+        },
+        "build": {
+          "build/_._": {}
         }
       },
       "Microsoft.Data.Sqlite/9.0.0": {
@@ -53,6 +176,22 @@
             "related": ".xml"
           }
         }
+      },
+      "Microsoft.Xaml.Behaviors.Wpf/1.1.142": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0-windows7.0/Microsoft.Xaml.Behaviors.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows7.0/Microsoft.Xaml.Behaviors.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App.WPF"
+        ]
       },
       "MongoDB.Bson/2.21.0": {
         "type": "package",
@@ -341,6 +480,39 @@
           }
         }
       },
+      "SharpGen.Runtime/2.4.2-beta": {
+        "type": "package",
+        "compile": {
+          "lib/net9.0/SharpGen.Runtime.dll": {}
+        },
+        "runtime": {
+          "lib/net9.0/SharpGen.Runtime.dll": {}
+        },
+        "build": {
+          "build/_._": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/_._": {}
+        }
+      },
+      "SharpGen.Runtime.COM/2.4.2-beta": {
+        "type": "package",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta"
+        },
+        "compile": {
+          "lib/net9.0/SharpGen.Runtime.COM.dll": {}
+        },
+        "runtime": {
+          "lib/net9.0/SharpGen.Runtime.COM.dll": {}
+        },
+        "build": {
+          "build/_._": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/_._": {}
+        }
+      },
       "SoundTouch.Net/2.3.2": {
         "type": "package",
         "compile": {
@@ -502,6 +674,218 @@
         "runtime": {
           "lib/net6.0-windows7.0/SQLitePCLRaw.provider.e_sqlite3.dll": {}
         }
+      },
+      "Vortice.D3DCompiler/3.8.3": {
+        "type": "package",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DirectX": "3.8.3"
+        },
+        "compile": {
+          "lib/net10.0/Vortice.D3DCompiler.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.D3DCompiler.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/_._": {}
+        }
+      },
+      "Vortice.Direct2D1/3.8.3": {
+        "type": "package",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DXGI": "3.8.3"
+        },
+        "compile": {
+          "lib/net10.0/Vortice.Direct2D1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.Direct2D1.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/_._": {}
+        }
+      },
+      "Vortice.Direct3D11/3.8.3": {
+        "type": "package",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DXGI": "3.8.3"
+        },
+        "compile": {
+          "lib/net10.0/Vortice.Direct3D11.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.Direct3D11.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/_._": {}
+        }
+      },
+      "Vortice.DirectComposition/3.8.3": {
+        "type": "package",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DXGI": "3.8.3",
+          "Vortice.Direct2D1": "3.8.3",
+          "Vortice.DirectX": "3.8.3"
+        },
+        "compile": {
+          "lib/net10.0/Vortice.DirectComposition.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.DirectComposition.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/_._": {}
+        }
+      },
+      "Vortice.DirectX/3.8.3": {
+        "type": "package",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "SharpGen.Runtime.COM": "2.4.2-beta",
+          "Vortice.Mathematics": "2.1.0"
+        },
+        "compile": {
+          "lib/net10.0/Vortice.DirectX.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.DirectX.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/_._": {}
+        }
+      },
+      "Vortice.DXGI/3.8.3": {
+        "type": "package",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DirectX": "3.8.3"
+        },
+        "compile": {
+          "lib/net10.0/Vortice.DXGI.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.DXGI.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/_._": {}
+        }
+      },
+      "Vortice.Mathematics/2.1.1": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Vortice.Mathematics.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.Mathematics.dll": {
+            "related": ".pdb;.xml"
+          }
+        }
+      },
+      "Vortice.MediaFoundation/3.8.3": {
+        "type": "package",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DirectX": "3.8.3"
+        },
+        "compile": {
+          "lib/net10.0/Vortice.MediaFoundation.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.MediaFoundation.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/_._": {}
+        }
+      },
+      "Vortice.XAudio2/3.8.3": {
+        "type": "package",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DirectX": "3.8.3"
+        },
+        "compile": {
+          "lib/net10.0/Vortice.XAudio2.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.XAudio2.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/_._": {}
+        }
+      },
+      "WpfColorFontDialog/1.0.9": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0-windows7.0/WpfColorFontDialog.dll": {}
+        },
+        "runtime": {
+          "lib/net6.0-windows7.0/WpfColorFontDialog.dll": {}
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App.WPF"
+        ]
       }
     }
   },
@@ -548,6 +932,373 @@
         "lib/netstandard2.1/CommunityToolkit.Mvvm.xml"
       ]
     },
+    "Dragablz/0.0.3.234": {
+      "sha512": "soq8laPTrPWSA3vC3fnfU/gye2VejTbRXTuXzmVoHIySHWe5MhSIqR9KvFRmwk8xglsjVnnaa+su/10cFieuTw==",
+      "type": "package",
+      "path": "dragablz/0.0.3.234",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "dragablz.0.0.3.234.nupkg.sha512",
+        "dragablz.nuspec",
+        "lib/net40/Dragablz.dll",
+        "lib/net40/Dragablz.pdb",
+        "lib/net40/Dragablz.xml",
+        "lib/net45/Dragablz.dll",
+        "lib/net45/Dragablz.pdb",
+        "lib/net45/Dragablz.xml",
+        "lib/netcoreapp3.0/Dragablz.dll",
+        "lib/netcoreapp3.0/Dragablz.pdb",
+        "lib/netcoreapp3.0/Dragablz.xml",
+        "src/net40/CanvasOrganiser.cs",
+        "src/net40/ContainerCustomisations.cs",
+        "src/net40/Converters/BooleanAndToVisibilityConverter.cs",
+        "src/net40/Converters/EqualityToBooleanConverter.cs",
+        "src/net40/Converters/EqualityToVisibilityConverter.cs",
+        "src/net40/Converters/ShowDefaultCloseButtonConverter.cs",
+        "src/net40/Core/CollectionTeaser.cs",
+        "src/net40/Core/Extensions.cs",
+        "src/net40/Core/FuncComparer.cs",
+        "src/net40/Core/HitTest.cs",
+        "src/net40/Core/InterTabTransfer.cs",
+        "src/net40/Core/MultiComparer.cs",
+        "src/net40/Core/Native.cs",
+        "src/net40/Core/SystemCommand.cs",
+        "src/net40/Core/TabHeaderDragStartInformation.cs",
+        "src/net40/Core/WindowMessage.cs",
+        "src/net40/DefaultInterLayoutClient.cs",
+        "src/net40/DefaultInterTabClient.cs",
+        "src/net40/Dockablz/Branch.cs",
+        "src/net40/Dockablz/BranchAccessor.cs",
+        "src/net40/Dockablz/BranchItem.cs",
+        "src/net40/Dockablz/BranchResult.cs",
+        "src/net40/Dockablz/CouldBeHeaderedStyleSelector.cs",
+        "src/net40/Dockablz/DropZone.cs",
+        "src/net40/Dockablz/DropZoneLocation.cs",
+        "src/net40/Dockablz/Extensions.cs",
+        "src/net40/Dockablz/Finder.cs",
+        "src/net40/Dockablz/FloatRequestedEvent.cs",
+        "src/net40/Dockablz/FloatTransfer.cs",
+        "src/net40/Dockablz/FloatingItemSnapShot.cs",
+        "src/net40/Dockablz/Layout.cs",
+        "src/net40/Dockablz/LayoutAccessor.cs",
+        "src/net40/Dockablz/LocationReport.cs",
+        "src/net40/Dockablz/LocationReportBuilder.cs",
+        "src/net40/Dockablz/LocationReportException.cs",
+        "src/net40/Dockablz/LocationSnapShot.cs",
+        "src/net40/Dockablz/Tiler.cs",
+        "src/net40/Dockablz/TilerCalculator.cs",
+        "src/net40/DragablzColors.cs",
+        "src/net40/DragablzDragCompletedEventArgs.cs",
+        "src/net40/DragablzDragDeltaEventArgs.cs",
+        "src/net40/DragablzDragStartedEventArgs.cs",
+        "src/net40/DragablzIcon.cs",
+        "src/net40/DragablzItem.cs",
+        "src/net40/DragablzItemEventArgs.cs",
+        "src/net40/DragablzItemsControl.cs",
+        "src/net40/DragablzWindow.cs",
+        "src/net40/EmptyHeaderSizingHint.cs",
+        "src/net40/HeaderedDragablzItem.cs",
+        "src/net40/HeaderedItemViewModel.cs",
+        "src/net40/HorizontalOrganiser.cs",
+        "src/net40/HorizontalPositionMonitor.cs",
+        "src/net40/IInterLayoutClient.cs",
+        "src/net40/IInterTabClient.cs",
+        "src/net40/IItemsOrganiser.cs",
+        "src/net40/IManualInterTabClient.cs",
+        "src/net40/INewTabHost.cs",
+        "src/net40/InterTabController.cs",
+        "src/net40/ItemActionCallbackArgs.cs",
+        "src/net40/LocationChangedEventArgs.cs",
+        "src/net40/LocationHint.cs",
+        "src/net40/MoveItemRequest.cs",
+        "src/net40/NewTabHost.cs",
+        "src/net40/OrderChangedEventArgs.cs",
+        "src/net40/PositionMonitor.cs",
+        "src/net40/Properties/AssemblyInfo.cs",
+        "src/net40/Properties/Resources.Designer.cs",
+        "src/net40/Properties/Settings.Designer.cs",
+        "src/net40/Referenceless/AnonymousDisposable.cs",
+        "src/net40/Referenceless/DefaultDisposable.cs",
+        "src/net40/Referenceless/Disposable.cs",
+        "src/net40/Referenceless/ICancelable.cs",
+        "src/net40/Referenceless/SerialDisposable.cs",
+        "src/net40/StackOrganiser.cs",
+        "src/net40/StackPositionMonitor.cs",
+        "src/net40/StoryboardCompletionListener.cs",
+        "src/net40/TabEmptiedResponse.cs",
+        "src/net40/TabablzControl.cs",
+        "src/net40/TabablzHeaderSizeConverter.cs",
+        "src/net40/TabablzItemStyleSelector.cs",
+        "src/net40/Themes/BrushToRadialGradientBrushConverter.cs",
+        "src/net40/Themes/MaterialDesignAssist.cs",
+        "src/net40/Themes/Ripple.cs",
+        "src/net40/Themes/RippleAssist.cs",
+        "src/net40/Themes/SystemCommandIcon.cs",
+        "src/net40/Trapezoid.cs",
+        "src/net40/VerticalOrganiser.cs",
+        "src/net40/VerticalPositionMonitor.cs",
+        "src/net40/obj/Release/net40/.NETFramework,Version=v4.0.AssemblyAttributes.cs",
+        "src/net40/obj/Release/net40/GeneratedInternalTypeHelper.g.cs",
+        "src/net40/obj/Release/net45/.NETFramework,Version=v4.5.AssemblyAttributes.cs",
+        "src/net40/obj/Release/net45/GeneratedInternalTypeHelper.g.cs",
+        "src/net40/obj/Release/net5.0-windows/.NETCoreApp,Version=v5.0.AssemblyAttributes.cs",
+        "src/net40/obj/Release/net5.0-windows/GeneratedInternalTypeHelper.g.cs",
+        "src/net40/obj/Release/netcoreapp3.0/.NETCoreApp,Version=v3.0.AssemblyAttributes.cs",
+        "src/net40/obj/Release/netcoreapp3.0/GeneratedInternalTypeHelper.g.cs",
+        "src/net45/CanvasOrganiser.cs",
+        "src/net45/ContainerCustomisations.cs",
+        "src/net45/Converters/BooleanAndToVisibilityConverter.cs",
+        "src/net45/Converters/EqualityToBooleanConverter.cs",
+        "src/net45/Converters/EqualityToVisibilityConverter.cs",
+        "src/net45/Converters/ShowDefaultCloseButtonConverter.cs",
+        "src/net45/Core/CollectionTeaser.cs",
+        "src/net45/Core/Extensions.cs",
+        "src/net45/Core/FuncComparer.cs",
+        "src/net45/Core/HitTest.cs",
+        "src/net45/Core/InterTabTransfer.cs",
+        "src/net45/Core/MultiComparer.cs",
+        "src/net45/Core/Native.cs",
+        "src/net45/Core/SystemCommand.cs",
+        "src/net45/Core/TabHeaderDragStartInformation.cs",
+        "src/net45/Core/WindowMessage.cs",
+        "src/net45/DefaultInterLayoutClient.cs",
+        "src/net45/DefaultInterTabClient.cs",
+        "src/net45/Dockablz/Branch.cs",
+        "src/net45/Dockablz/BranchAccessor.cs",
+        "src/net45/Dockablz/BranchItem.cs",
+        "src/net45/Dockablz/BranchResult.cs",
+        "src/net45/Dockablz/CouldBeHeaderedStyleSelector.cs",
+        "src/net45/Dockablz/DropZone.cs",
+        "src/net45/Dockablz/DropZoneLocation.cs",
+        "src/net45/Dockablz/Extensions.cs",
+        "src/net45/Dockablz/Finder.cs",
+        "src/net45/Dockablz/FloatRequestedEvent.cs",
+        "src/net45/Dockablz/FloatTransfer.cs",
+        "src/net45/Dockablz/FloatingItemSnapShot.cs",
+        "src/net45/Dockablz/Layout.cs",
+        "src/net45/Dockablz/LayoutAccessor.cs",
+        "src/net45/Dockablz/LocationReport.cs",
+        "src/net45/Dockablz/LocationReportBuilder.cs",
+        "src/net45/Dockablz/LocationReportException.cs",
+        "src/net45/Dockablz/LocationSnapShot.cs",
+        "src/net45/Dockablz/Tiler.cs",
+        "src/net45/Dockablz/TilerCalculator.cs",
+        "src/net45/DragablzColors.cs",
+        "src/net45/DragablzDragCompletedEventArgs.cs",
+        "src/net45/DragablzDragDeltaEventArgs.cs",
+        "src/net45/DragablzDragStartedEventArgs.cs",
+        "src/net45/DragablzIcon.cs",
+        "src/net45/DragablzItem.cs",
+        "src/net45/DragablzItemEventArgs.cs",
+        "src/net45/DragablzItemsControl.cs",
+        "src/net45/DragablzWindow.cs",
+        "src/net45/EmptyHeaderSizingHint.cs",
+        "src/net45/HeaderedDragablzItem.cs",
+        "src/net45/HeaderedItemViewModel.cs",
+        "src/net45/HorizontalOrganiser.cs",
+        "src/net45/HorizontalPositionMonitor.cs",
+        "src/net45/IInterLayoutClient.cs",
+        "src/net45/IInterTabClient.cs",
+        "src/net45/IItemsOrganiser.cs",
+        "src/net45/IManualInterTabClient.cs",
+        "src/net45/INewTabHost.cs",
+        "src/net45/InterTabController.cs",
+        "src/net45/ItemActionCallbackArgs.cs",
+        "src/net45/LocationChangedEventArgs.cs",
+        "src/net45/LocationHint.cs",
+        "src/net45/MoveItemRequest.cs",
+        "src/net45/NewTabHost.cs",
+        "src/net45/OrderChangedEventArgs.cs",
+        "src/net45/PositionMonitor.cs",
+        "src/net45/Properties/AssemblyInfo.cs",
+        "src/net45/Properties/Resources.Designer.cs",
+        "src/net45/Properties/Settings.Designer.cs",
+        "src/net45/Referenceless/AnonymousDisposable.cs",
+        "src/net45/Referenceless/DefaultDisposable.cs",
+        "src/net45/Referenceless/Disposable.cs",
+        "src/net45/Referenceless/ICancelable.cs",
+        "src/net45/Referenceless/SerialDisposable.cs",
+        "src/net45/StackOrganiser.cs",
+        "src/net45/StackPositionMonitor.cs",
+        "src/net45/StoryboardCompletionListener.cs",
+        "src/net45/TabEmptiedResponse.cs",
+        "src/net45/TabablzControl.cs",
+        "src/net45/TabablzHeaderSizeConverter.cs",
+        "src/net45/TabablzItemStyleSelector.cs",
+        "src/net45/Themes/BrushToRadialGradientBrushConverter.cs",
+        "src/net45/Themes/MaterialDesignAssist.cs",
+        "src/net45/Themes/Ripple.cs",
+        "src/net45/Themes/RippleAssist.cs",
+        "src/net45/Themes/SystemCommandIcon.cs",
+        "src/net45/Trapezoid.cs",
+        "src/net45/VerticalOrganiser.cs",
+        "src/net45/VerticalPositionMonitor.cs",
+        "src/net45/obj/Release/net40/.NETFramework,Version=v4.0.AssemblyAttributes.cs",
+        "src/net45/obj/Release/net40/GeneratedInternalTypeHelper.g.cs",
+        "src/net45/obj/Release/net45/.NETFramework,Version=v4.5.AssemblyAttributes.cs",
+        "src/net45/obj/Release/net45/GeneratedInternalTypeHelper.g.cs",
+        "src/net45/obj/Release/net5.0-windows/.NETCoreApp,Version=v5.0.AssemblyAttributes.cs",
+        "src/net45/obj/Release/net5.0-windows/GeneratedInternalTypeHelper.g.cs",
+        "src/net45/obj/Release/netcoreapp3.0/.NETCoreApp,Version=v3.0.AssemblyAttributes.cs",
+        "src/net45/obj/Release/netcoreapp3.0/GeneratedInternalTypeHelper.g.cs",
+        "src/netcoreapp3.0/CanvasOrganiser.cs",
+        "src/netcoreapp3.0/ContainerCustomisations.cs",
+        "src/netcoreapp3.0/Converters/BooleanAndToVisibilityConverter.cs",
+        "src/netcoreapp3.0/Converters/EqualityToBooleanConverter.cs",
+        "src/netcoreapp3.0/Converters/EqualityToVisibilityConverter.cs",
+        "src/netcoreapp3.0/Converters/ShowDefaultCloseButtonConverter.cs",
+        "src/netcoreapp3.0/Core/CollectionTeaser.cs",
+        "src/netcoreapp3.0/Core/Extensions.cs",
+        "src/netcoreapp3.0/Core/FuncComparer.cs",
+        "src/netcoreapp3.0/Core/HitTest.cs",
+        "src/netcoreapp3.0/Core/InterTabTransfer.cs",
+        "src/netcoreapp3.0/Core/MultiComparer.cs",
+        "src/netcoreapp3.0/Core/Native.cs",
+        "src/netcoreapp3.0/Core/SystemCommand.cs",
+        "src/netcoreapp3.0/Core/TabHeaderDragStartInformation.cs",
+        "src/netcoreapp3.0/Core/WindowMessage.cs",
+        "src/netcoreapp3.0/DefaultInterLayoutClient.cs",
+        "src/netcoreapp3.0/DefaultInterTabClient.cs",
+        "src/netcoreapp3.0/Dockablz/Branch.cs",
+        "src/netcoreapp3.0/Dockablz/BranchAccessor.cs",
+        "src/netcoreapp3.0/Dockablz/BranchItem.cs",
+        "src/netcoreapp3.0/Dockablz/BranchResult.cs",
+        "src/netcoreapp3.0/Dockablz/CouldBeHeaderedStyleSelector.cs",
+        "src/netcoreapp3.0/Dockablz/DropZone.cs",
+        "src/netcoreapp3.0/Dockablz/DropZoneLocation.cs",
+        "src/netcoreapp3.0/Dockablz/Extensions.cs",
+        "src/netcoreapp3.0/Dockablz/Finder.cs",
+        "src/netcoreapp3.0/Dockablz/FloatRequestedEvent.cs",
+        "src/netcoreapp3.0/Dockablz/FloatTransfer.cs",
+        "src/netcoreapp3.0/Dockablz/FloatingItemSnapShot.cs",
+        "src/netcoreapp3.0/Dockablz/Layout.cs",
+        "src/netcoreapp3.0/Dockablz/LayoutAccessor.cs",
+        "src/netcoreapp3.0/Dockablz/LocationReport.cs",
+        "src/netcoreapp3.0/Dockablz/LocationReportBuilder.cs",
+        "src/netcoreapp3.0/Dockablz/LocationReportException.cs",
+        "src/netcoreapp3.0/Dockablz/LocationSnapShot.cs",
+        "src/netcoreapp3.0/Dockablz/Tiler.cs",
+        "src/netcoreapp3.0/Dockablz/TilerCalculator.cs",
+        "src/netcoreapp3.0/DragablzColors.cs",
+        "src/netcoreapp3.0/DragablzDragCompletedEventArgs.cs",
+        "src/netcoreapp3.0/DragablzDragDeltaEventArgs.cs",
+        "src/netcoreapp3.0/DragablzDragStartedEventArgs.cs",
+        "src/netcoreapp3.0/DragablzIcon.cs",
+        "src/netcoreapp3.0/DragablzItem.cs",
+        "src/netcoreapp3.0/DragablzItemEventArgs.cs",
+        "src/netcoreapp3.0/DragablzItemsControl.cs",
+        "src/netcoreapp3.0/DragablzWindow.cs",
+        "src/netcoreapp3.0/EmptyHeaderSizingHint.cs",
+        "src/netcoreapp3.0/HeaderedDragablzItem.cs",
+        "src/netcoreapp3.0/HeaderedItemViewModel.cs",
+        "src/netcoreapp3.0/HorizontalOrganiser.cs",
+        "src/netcoreapp3.0/HorizontalPositionMonitor.cs",
+        "src/netcoreapp3.0/IInterLayoutClient.cs",
+        "src/netcoreapp3.0/IInterTabClient.cs",
+        "src/netcoreapp3.0/IItemsOrganiser.cs",
+        "src/netcoreapp3.0/IManualInterTabClient.cs",
+        "src/netcoreapp3.0/INewTabHost.cs",
+        "src/netcoreapp3.0/InterTabController.cs",
+        "src/netcoreapp3.0/ItemActionCallbackArgs.cs",
+        "src/netcoreapp3.0/LocationChangedEventArgs.cs",
+        "src/netcoreapp3.0/LocationHint.cs",
+        "src/netcoreapp3.0/MoveItemRequest.cs",
+        "src/netcoreapp3.0/NewTabHost.cs",
+        "src/netcoreapp3.0/OrderChangedEventArgs.cs",
+        "src/netcoreapp3.0/PositionMonitor.cs",
+        "src/netcoreapp3.0/Properties/AssemblyInfo.cs",
+        "src/netcoreapp3.0/Properties/Resources.Designer.cs",
+        "src/netcoreapp3.0/Properties/Settings.Designer.cs",
+        "src/netcoreapp3.0/Referenceless/AnonymousDisposable.cs",
+        "src/netcoreapp3.0/Referenceless/DefaultDisposable.cs",
+        "src/netcoreapp3.0/Referenceless/Disposable.cs",
+        "src/netcoreapp3.0/Referenceless/ICancelable.cs",
+        "src/netcoreapp3.0/Referenceless/SerialDisposable.cs",
+        "src/netcoreapp3.0/StackOrganiser.cs",
+        "src/netcoreapp3.0/StackPositionMonitor.cs",
+        "src/netcoreapp3.0/StoryboardCompletionListener.cs",
+        "src/netcoreapp3.0/TabEmptiedResponse.cs",
+        "src/netcoreapp3.0/TabablzControl.cs",
+        "src/netcoreapp3.0/TabablzHeaderSizeConverter.cs",
+        "src/netcoreapp3.0/TabablzItemStyleSelector.cs",
+        "src/netcoreapp3.0/Themes/BrushToRadialGradientBrushConverter.cs",
+        "src/netcoreapp3.0/Themes/MaterialDesignAssist.cs",
+        "src/netcoreapp3.0/Themes/Ripple.cs",
+        "src/netcoreapp3.0/Themes/RippleAssist.cs",
+        "src/netcoreapp3.0/Themes/SystemCommandIcon.cs",
+        "src/netcoreapp3.0/Trapezoid.cs",
+        "src/netcoreapp3.0/VerticalOrganiser.cs",
+        "src/netcoreapp3.0/VerticalPositionMonitor.cs",
+        "src/netcoreapp3.0/obj/Release/net40/.NETFramework,Version=v4.0.AssemblyAttributes.cs",
+        "src/netcoreapp3.0/obj/Release/net40/GeneratedInternalTypeHelper.g.cs",
+        "src/netcoreapp3.0/obj/Release/net45/.NETFramework,Version=v4.5.AssemblyAttributes.cs",
+        "src/netcoreapp3.0/obj/Release/net45/GeneratedInternalTypeHelper.g.cs",
+        "src/netcoreapp3.0/obj/Release/net5.0-windows/.NETCoreApp,Version=v5.0.AssemblyAttributes.cs",
+        "src/netcoreapp3.0/obj/Release/net5.0-windows/GeneratedInternalTypeHelper.g.cs",
+        "src/netcoreapp3.0/obj/Release/netcoreapp3.0/.NETCoreApp,Version=v3.0.AssemblyAttributes.cs",
+        "src/netcoreapp3.0/obj/Release/netcoreapp3.0/GeneratedInternalTypeHelper.g.cs"
+      ]
+    },
+    "Flyleaf.FFmpeg/9.0.1": {
+      "sha512": "6vRc4m5ZPOvKvQ4FE0KC5EWdfu7hiYI4agmVNgQMOgrcn3cc8+eaxCYgRaXQ/Tocmm+JhXPaJY8ZaMjlh8uHlw==",
+      "type": "package",
+      "path": "flyleaf.ffmpeg/9.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "flyleaf.ffmpeg.9.0.1.nupkg.sha512",
+        "flyleaf.ffmpeg.nuspec",
+        "lib/net10.0/Flyleaf.FFmpeg.dll",
+        "lib/net8.0/Flyleaf.FFmpeg.dll"
+      ]
+    },
+    "Flyleaf.FFmpeg.ABI/9.0.0": {
+      "sha512": "ITGeUSBi/gvg8kAIodIYakeUzUadfNF0GUDBElpD/36jkhpzMLXiD6KqOJh2LGrmqggrYtMV6pEDPi0Xv6hnTA==",
+      "type": "package",
+      "path": "flyleaf.ffmpeg.abi/9.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "flyleaf.ffmpeg.abi.9.0.0.nupkg.sha512",
+        "flyleaf.ffmpeg.abi.nuspec",
+        "lib/net10.0/Flyleaf.FFmpeg.ABI.dll",
+        "lib/net10.0/Flyleaf.FFmpeg.ABI.xml",
+        "lib/net8.0/Flyleaf.FFmpeg.ABI.dll",
+        "lib/net8.0/Flyleaf.FFmpeg.ABI.xml"
+      ]
+    },
+    "FlyleafLib/3.12.0": {
+      "sha512": "uSNfSxCeKunyRE6Qannc8KthvePmRL5S4fz6ekuurDjOG329JEvzxHzgafPVTCHiY3ovx0/JXdqsLdj9ASJvVA==",
+      "type": "package",
+      "path": "flyleaflib/3.12.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Flyleaf.png",
+        "flyleaflib.3.12.0.nupkg.sha512",
+        "flyleaflib.nuspec",
+        "lib/net10.0-windows7.0/FlyleafLib.dll",
+        "lib/net10.0-windows7.0/FlyleafLib.xml",
+        "lib/net8.0-windows7.0/FlyleafLib.dll",
+        "lib/net8.0-windows7.0/FlyleafLib.xml"
+      ]
+    },
+    "FlyleafLib.Controls.WPF/1.8.0": {
+      "sha512": "kdJyRM5fToFB3g/6smfLtEIUhMD3XCDQaD0qBpzCvO/rlWJReprQGLVKqfx98SHZDMALR2uJsJKMPaXRYZPRew==",
+      "type": "package",
+      "path": "flyleaflib.controls.wpf/1.8.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Flyleaf.png",
+        "flyleaflib.controls.wpf.1.8.0.nupkg.sha512",
+        "flyleaflib.controls.wpf.nuspec",
+        "lib/net10.0-windows7.0/FlyleafLib.Controls.WPF.dll",
+        "lib/net8.0-windows7.0/FlyleafLib.Controls.WPF.dll"
+      ]
+    },
     "Fody/6.9.1": {
       "sha512": "Y33IOTstqsDaq2+1Cweu4s/V2iAAaRY6bPIANCre3Wlx9REc+ONyYmUdCc67Z12dy0N2Haq3t7QP4ANndsu/HA==",
       "type": "package",
@@ -583,6 +1334,150 @@
         "package_readme.md"
       ]
     },
+    "MaterialDesignColors/5.4.1-ci1521": {
+      "sha512": "Ty5B4nld3+w/jpE5DaocOeR6IJVk9Tr6wQUvDBMK0u+IWe9DfwSuUoe/hpV7E47A914X0SVMGX/NN7lU2tVDYQ==",
+      "type": "package",
+      "path": "materialdesigncolors/5.4.1-ci1521",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "MaterialDesign.Icon.png",
+        "README.md",
+        "lib/net10.0-windows7.0/MaterialDesignColors.dll",
+        "lib/net462/MaterialDesignColors.dll",
+        "lib/net8.0-windows7.0/MaterialDesignColors.dll",
+        "materialdesigncolors.5.4.1-ci1521.nupkg.sha512",
+        "materialdesigncolors.nuspec"
+      ]
+    },
+    "MaterialDesignThemes/5.4.1-ci1521": {
+      "sha512": "sLRgX3gzvsUU2NlLW7zUoKfG0c//EGuiwhEJtlaX3seymtkXtdlVVsVmOMPNJ7SebYJVyG9urm62g7y4gs73fw==",
+      "type": "package",
+      "path": "materialdesignthemes/5.4.1-ci1521",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "MaterialDesign.Icon.png",
+        "README.md",
+        "build/MaterialDesignThemes.targets",
+        "build/Resources/Roboto/Roboto-Black.ttf",
+        "build/Resources/Roboto/Roboto-BlackItalic.ttf",
+        "build/Resources/Roboto/Roboto-Bold.ttf",
+        "build/Resources/Roboto/Roboto-BoldItalic.ttf",
+        "build/Resources/Roboto/Roboto-Italic.ttf",
+        "build/Resources/Roboto/Roboto-Light.ttf",
+        "build/Resources/Roboto/Roboto-LightItalic.ttf",
+        "build/Resources/Roboto/Roboto-Medium.ttf",
+        "build/Resources/Roboto/Roboto-MediumItalic.ttf",
+        "build/Resources/Roboto/Roboto-Regular.ttf",
+        "build/Resources/Roboto/Roboto-Thin.ttf",
+        "build/Resources/Roboto/Roboto-ThinItalic.ttf",
+        "build/Resources/Roboto/RobotoCondensed-Bold.ttf",
+        "build/Resources/Roboto/RobotoCondensed-BoldItalic.ttf",
+        "build/Resources/Roboto/RobotoCondensed-Italic.ttf",
+        "build/Resources/Roboto/RobotoCondensed-Light.ttf",
+        "build/Resources/Roboto/RobotoCondensed-LightItalic.ttf",
+        "build/Resources/Roboto/RobotoCondensed-Regular.ttf",
+        "content/Resources/Noto/NotoSans-Bold.ttf",
+        "content/Resources/Noto/NotoSans-BoldItalic.ttf",
+        "content/Resources/Noto/NotoSans-Italic.ttf",
+        "content/Resources/Noto/NotoSans-Regular.ttf",
+        "content/Resources/Roboto/Roboto-Black.ttf",
+        "content/Resources/Roboto/Roboto-BlackItalic.ttf",
+        "content/Resources/Roboto/Roboto-Bold.ttf",
+        "content/Resources/Roboto/Roboto-BoldItalic.ttf",
+        "content/Resources/Roboto/Roboto-Italic.ttf",
+        "content/Resources/Roboto/Roboto-Light.ttf",
+        "content/Resources/Roboto/Roboto-LightItalic.ttf",
+        "content/Resources/Roboto/Roboto-Medium.ttf",
+        "content/Resources/Roboto/Roboto-MediumItalic.ttf",
+        "content/Resources/Roboto/Roboto-Regular.ttf",
+        "content/Resources/Roboto/Roboto-Thin.ttf",
+        "content/Resources/Roboto/Roboto-ThinItalic.ttf",
+        "content/Resources/Roboto/RobotoCondensed-Bold.ttf",
+        "content/Resources/Roboto/RobotoCondensed-BoldItalic.ttf",
+        "content/Resources/Roboto/RobotoCondensed-Italic.ttf",
+        "content/Resources/Roboto/RobotoCondensed-Light.ttf",
+        "content/Resources/Roboto/RobotoCondensed-LightItalic.ttf",
+        "content/Resources/Roboto/RobotoCondensed-Regular.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Noto/NotoSans-Bold.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Noto/NotoSans-BoldItalic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Noto/NotoSans-Italic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Noto/NotoSans-Regular.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-Black.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-BlackItalic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-Bold.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-BoldItalic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-Italic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-Light.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-LightItalic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-Medium.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-MediumItalic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-Regular.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-Thin.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/Roboto-ThinItalic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/RobotoCondensed-Bold.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/RobotoCondensed-BoldItalic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/RobotoCondensed-Italic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/RobotoCondensed-Light.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/RobotoCondensed-LightItalic.ttf",
+        "contentFiles/any/net10.0-windows7.0/Resources/Roboto/RobotoCondensed-Regular.ttf",
+        "contentFiles/any/net462/Resources/Noto/NotoSans-Bold.ttf",
+        "contentFiles/any/net462/Resources/Noto/NotoSans-BoldItalic.ttf",
+        "contentFiles/any/net462/Resources/Noto/NotoSans-Italic.ttf",
+        "contentFiles/any/net462/Resources/Noto/NotoSans-Regular.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-Black.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-BlackItalic.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-Bold.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-BoldItalic.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-Italic.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-Light.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-LightItalic.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-Medium.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-MediumItalic.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-Regular.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-Thin.ttf",
+        "contentFiles/any/net462/Resources/Roboto/Roboto-ThinItalic.ttf",
+        "contentFiles/any/net462/Resources/Roboto/RobotoCondensed-Bold.ttf",
+        "contentFiles/any/net462/Resources/Roboto/RobotoCondensed-BoldItalic.ttf",
+        "contentFiles/any/net462/Resources/Roboto/RobotoCondensed-Italic.ttf",
+        "contentFiles/any/net462/Resources/Roboto/RobotoCondensed-Light.ttf",
+        "contentFiles/any/net462/Resources/Roboto/RobotoCondensed-LightItalic.ttf",
+        "contentFiles/any/net462/Resources/Roboto/RobotoCondensed-Regular.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Noto/NotoSans-Bold.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Noto/NotoSans-BoldItalic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Noto/NotoSans-Italic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Noto/NotoSans-Regular.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-Black.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-BlackItalic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-Bold.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-BoldItalic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-Italic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-Light.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-LightItalic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-Medium.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-MediumItalic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-Regular.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-Thin.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/Roboto-ThinItalic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/RobotoCondensed-Bold.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/RobotoCondensed-BoldItalic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/RobotoCondensed-Italic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/RobotoCondensed-Light.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/RobotoCondensed-LightItalic.ttf",
+        "contentFiles/any/net8.0-windows7.0/Resources/Roboto/RobotoCondensed-Regular.ttf",
+        "lib/net10.0-windows7.0/MaterialDesignThemes.Wpf.dll",
+        "lib/net10.0-windows7.0/MaterialDesignThemes.Wpf.xml",
+        "lib/net462/MaterialDesignThemes.Wpf.dll",
+        "lib/net462/MaterialDesignThemes.Wpf.xml",
+        "lib/net8.0-windows7.0/MaterialDesignThemes.Wpf.dll",
+        "lib/net8.0-windows7.0/MaterialDesignThemes.Wpf.xml",
+        "materialdesignthemes.5.4.1-ci1521.nupkg.sha512",
+        "materialdesignthemes.nuspec",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
     "Microsoft.Data.Sqlite/9.0.0": {
       "sha512": "lw6wthgXGx3r/U775k1UkUAWIn0kAT0wj4ZRq0WlhPx4WAOiBsIjgDKgWkXcNTGT0KfHiClkM+tyPVFDvxeObw==",
       "type": "package",
@@ -614,6 +1509,28 @@
         "lib/netstandard2.0/Microsoft.Data.Sqlite.xml",
         "microsoft.data.sqlite.core.9.0.0.nupkg.sha512",
         "microsoft.data.sqlite.core.nuspec"
+      ]
+    },
+    "Microsoft.Xaml.Behaviors.Wpf/1.1.142": {
+      "sha512": "c47wA/8GHiQ9w+O6+mdqrZhZrxHogx2/fSZyRKL9tz0k+ypoTiwOx6fID0X3jr5LnCazJbCk7KiAcL0zVnNgNA==",
+      "type": "package",
+      "path": "microsoft.xaml.behaviors.wpf/1.1.142",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/net462/Design/Microsoft.Xaml.Behaviors.Design.dll",
+        "lib/net462/Design/Microsoft.Xaml.Behaviors.DesignTools.dll",
+        "lib/net462/Microsoft.Xaml.Behaviors.dll",
+        "lib/net462/Microsoft.Xaml.Behaviors.pdb",
+        "lib/net462/Microsoft.Xaml.Behaviors.xml",
+        "lib/net8.0-windows7.0/Design/Microsoft.Xaml.Behaviors.DesignTools.dll",
+        "lib/net8.0-windows7.0/Microsoft.Xaml.Behaviors.dll",
+        "lib/net8.0-windows7.0/Microsoft.Xaml.Behaviors.pdb",
+        "lib/net8.0-windows7.0/Microsoft.Xaml.Behaviors.xml",
+        "microsoft.xaml.behaviors.wpf.1.1.142.nupkg.sha512",
+        "microsoft.xaml.behaviors.wpf.nuspec",
+        "tools/Install.ps1"
       ]
     },
     "MongoDB.Bson/2.21.0": {
@@ -854,6 +1771,44 @@
         "remotion.linq.nuspec"
       ]
     },
+    "SharpGen.Runtime/2.4.2-beta": {
+      "sha512": "niTtWAUov1F7wZGAlVeEvW+Tnqvg5yTmhI7rxmYu2Utoyu2TbC9tWWpUpMs0PQg5lu5svoYpCAztNjxCqMFP/w==",
+      "type": "package",
+      "path": "sharpgen.runtime/2.4.2-beta",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "build/Mapping.xml",
+        "build/SharpGen.Runtime.props",
+        "buildMultiTargeting/SharpGen.Runtime.props",
+        "lib/net8.0/SharpGen.Runtime.dll",
+        "lib/net9.0/SharpGen.Runtime.dll",
+        "lib/netstandard2.0/SharpGen.Runtime.dll",
+        "lib/netstandard2.1/SharpGen.Runtime.dll",
+        "sharpgen.runtime.2.4.2-beta.nupkg.sha512",
+        "sharpgen.runtime.nuspec"
+      ]
+    },
+    "SharpGen.Runtime.COM/2.4.2-beta": {
+      "sha512": "9lxDFMiepqo3lJQzMSjECCIONeCc2f3Drokgj6HtrTLZcJSftNgcLbD6/iXYj2iphkwgrZb1oLsDOZxoFZkawQ==",
+      "type": "package",
+      "path": "sharpgen.runtime.com/2.4.2-beta",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "build/SharpGen.Runtime.COM.BindMapping.xml",
+        "build/SharpGen.Runtime.COM.props",
+        "buildMultiTargeting/SharpGen.Runtime.COM.props",
+        "lib/net462/SharpGen.Runtime.COM.dll",
+        "lib/net471/SharpGen.Runtime.COM.dll",
+        "lib/net8.0/SharpGen.Runtime.COM.dll",
+        "lib/net9.0/SharpGen.Runtime.COM.dll",
+        "lib/netstandard2.0/SharpGen.Runtime.COM.dll",
+        "lib/netstandard2.1/SharpGen.Runtime.COM.dll",
+        "sharpgen.runtime.com.2.4.2-beta.nupkg.sha512",
+        "sharpgen.runtime.com.nuspec"
+      ]
+    },
     "SoundTouch.Net/2.3.2": {
       "sha512": "5A29Pll/n4kEEPvCD5DFot3MJG+VgiaRG6LbNQVkF94VerC1b5iZtJKfdLQXZPFrl3LiVbKm3txKBe5/pbv5rw==",
       "type": "package",
@@ -995,11 +1950,233 @@
         "sqlitepclraw.provider.e_sqlite3.2.1.10.nupkg.sha512",
         "sqlitepclraw.provider.e_sqlite3.nuspec"
       ]
+    },
+    "Vortice.D3DCompiler/3.8.3": {
+      "sha512": "OmGPMhf/xnD8/HZ0ms1x7xSFyz+6e6mveCqhu0EioMFQYKJM35/ZVLLo+FIB5KpsrlqhM/jvYHYPAxu45YONGg==",
+      "type": "package",
+      "path": "vortice.d3dcompiler/3.8.3",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "build/Vortice.D3DCompiler.BindMapping.xml",
+        "build/Vortice.D3DCompiler.props",
+        "buildMultiTargeting/Vortice.D3DCompiler.props",
+        "lib/net10.0/Vortice.D3DCompiler.dll",
+        "lib/net10.0/Vortice.D3DCompiler.xml",
+        "lib/net8.0/Vortice.D3DCompiler.dll",
+        "lib/net8.0/Vortice.D3DCompiler.xml",
+        "lib/net9.0/Vortice.D3DCompiler.dll",
+        "lib/net9.0/Vortice.D3DCompiler.xml",
+        "vortice.d3dcompiler.3.8.3.nupkg.sha512",
+        "vortice.d3dcompiler.nuspec"
+      ]
+    },
+    "Vortice.Direct2D1/3.8.3": {
+      "sha512": "SDHEmNUT3A4P8yj+g7q3AnRZ9fvqOOe/EoWjsgkHlQ3C9Tkc51rTeZXC9bQPySli+/lFTui8vMs9tpWZqf+AwQ==",
+      "type": "package",
+      "path": "vortice.direct2d1/3.8.3",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "build/Vortice.Direct2D1.BindMapping.xml",
+        "build/Vortice.Direct2D1.props",
+        "buildMultiTargeting/Vortice.Direct2D1.props",
+        "lib/net10.0/Vortice.Direct2D1.dll",
+        "lib/net10.0/Vortice.Direct2D1.xml",
+        "lib/net8.0/Vortice.Direct2D1.dll",
+        "lib/net8.0/Vortice.Direct2D1.xml",
+        "lib/net9.0/Vortice.Direct2D1.dll",
+        "lib/net9.0/Vortice.Direct2D1.xml",
+        "vortice.direct2d1.3.8.3.nupkg.sha512",
+        "vortice.direct2d1.nuspec"
+      ]
+    },
+    "Vortice.Direct3D11/3.8.3": {
+      "sha512": "JgFUswu2mgrSwcd0KRF2AnfeE5VbMEgcicmxPD1g2yXyomPIHbnX3wldBNHPOzzD0URC1WJ/pO1ymfi3imZwvg==",
+      "type": "package",
+      "path": "vortice.direct3d11/3.8.3",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "build/Vortice.Direct3D11.BindMapping.xml",
+        "build/Vortice.Direct3D11.props",
+        "buildMultiTargeting/Vortice.Direct3D11.props",
+        "lib/net10.0/Vortice.Direct3D11.dll",
+        "lib/net10.0/Vortice.Direct3D11.xml",
+        "lib/net8.0/Vortice.Direct3D11.dll",
+        "lib/net8.0/Vortice.Direct3D11.xml",
+        "lib/net9.0/Vortice.Direct3D11.dll",
+        "lib/net9.0/Vortice.Direct3D11.xml",
+        "vortice.direct3d11.3.8.3.nupkg.sha512",
+        "vortice.direct3d11.nuspec"
+      ]
+    },
+    "Vortice.DirectComposition/3.8.3": {
+      "sha512": "2/QD9K9UC7z/2FgK8/gVyySfMppwOz006+9eMtrcEbsTwYNxBxJGCeY09oM8Mr7CLOVY581sg89lIES+2URd6A==",
+      "type": "package",
+      "path": "vortice.directcomposition/3.8.3",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "build/Vortice.DirectComposition.BindMapping.xml",
+        "build/Vortice.DirectComposition.props",
+        "buildMultiTargeting/Vortice.DirectComposition.props",
+        "lib/net10.0/Vortice.DirectComposition.dll",
+        "lib/net10.0/Vortice.DirectComposition.xml",
+        "lib/net8.0/Vortice.DirectComposition.dll",
+        "lib/net8.0/Vortice.DirectComposition.xml",
+        "lib/net9.0/Vortice.DirectComposition.dll",
+        "lib/net9.0/Vortice.DirectComposition.xml",
+        "vortice.directcomposition.3.8.3.nupkg.sha512",
+        "vortice.directcomposition.nuspec"
+      ]
+    },
+    "Vortice.DirectX/3.8.3": {
+      "sha512": "nKwSavv0w5rDF7prSefqAVPDcTyqrfZxKFMVfttiXPfm62VdA/1d+b3PhCZpW4xO7jXczXDwjQdWgD1zGsvM8w==",
+      "type": "package",
+      "path": "vortice.directx/3.8.3",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "build/Vortice.DirectX.BindMapping.xml",
+        "build/Vortice.DirectX.props",
+        "buildMultiTargeting/Vortice.DirectX.props",
+        "lib/net10.0-windows10.0.22621/Vortice.DirectX.dll",
+        "lib/net10.0-windows10.0.22621/Vortice.DirectX.xml",
+        "lib/net10.0/Vortice.DirectX.dll",
+        "lib/net10.0/Vortice.DirectX.xml",
+        "lib/net8.0-windows10.0.22621/Vortice.DirectX.dll",
+        "lib/net8.0-windows10.0.22621/Vortice.DirectX.xml",
+        "lib/net8.0/Vortice.DirectX.dll",
+        "lib/net8.0/Vortice.DirectX.xml",
+        "lib/net9.0-windows10.0.22621/Vortice.DirectX.dll",
+        "lib/net9.0-windows10.0.22621/Vortice.DirectX.xml",
+        "lib/net9.0/Vortice.DirectX.dll",
+        "lib/net9.0/Vortice.DirectX.xml",
+        "vortice.directx.3.8.3.nupkg.sha512",
+        "vortice.directx.nuspec"
+      ]
+    },
+    "Vortice.DXGI/3.8.3": {
+      "sha512": "MbAUnTeQ6WD99ctAdrj5CQO2I7oaax0Kt2eVdWSUj0bYP9Ed0726+s7dIHe4+tqhpmINW/dcPt0mNtc72o+E0w==",
+      "type": "package",
+      "path": "vortice.dxgi/3.8.3",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "build/Vortice.DXGI.BindMapping.xml",
+        "build/Vortice.DXGI.props",
+        "buildMultiTargeting/Vortice.DXGI.props",
+        "lib/net10.0-windows10.0.22621/Vortice.DXGI.dll",
+        "lib/net10.0-windows10.0.22621/Vortice.DXGI.xml",
+        "lib/net10.0/Vortice.DXGI.dll",
+        "lib/net10.0/Vortice.DXGI.xml",
+        "lib/net8.0-windows10.0.22621/Vortice.DXGI.dll",
+        "lib/net8.0-windows10.0.22621/Vortice.DXGI.xml",
+        "lib/net8.0/Vortice.DXGI.dll",
+        "lib/net8.0/Vortice.DXGI.xml",
+        "lib/net9.0-windows10.0.22621/Vortice.DXGI.dll",
+        "lib/net9.0-windows10.0.22621/Vortice.DXGI.xml",
+        "lib/net9.0/Vortice.DXGI.dll",
+        "lib/net9.0/Vortice.DXGI.xml",
+        "vortice.dxgi.3.8.3.nupkg.sha512",
+        "vortice.dxgi.nuspec"
+      ]
+    },
+    "Vortice.Mathematics/2.1.1": {
+      "sha512": "5hQRSeg4MnVwxVAPuvW49NbCmpJL1CD9q+OLoIPHzOlduQXQrqhdQ8L+RhFdgg1ifIUVjWyhNF2LhyyvAtivkQ==",
+      "type": "package",
+      "path": "vortice.mathematics/2.1.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "lib/net10.0-windows10.0.19041/Vortice.Mathematics.dll",
+        "lib/net10.0-windows10.0.19041/Vortice.Mathematics.pdb",
+        "lib/net10.0-windows10.0.19041/Vortice.Mathematics.xml",
+        "lib/net10.0/Vortice.Mathematics.dll",
+        "lib/net10.0/Vortice.Mathematics.pdb",
+        "lib/net10.0/Vortice.Mathematics.xml",
+        "lib/net8.0/Vortice.Mathematics.dll",
+        "lib/net8.0/Vortice.Mathematics.pdb",
+        "lib/net8.0/Vortice.Mathematics.xml",
+        "lib/net9.0-windows10.0.19041/Vortice.Mathematics.dll",
+        "lib/net9.0-windows10.0.19041/Vortice.Mathematics.pdb",
+        "lib/net9.0-windows10.0.19041/Vortice.Mathematics.xml",
+        "lib/net9.0/Vortice.Mathematics.dll",
+        "lib/net9.0/Vortice.Mathematics.pdb",
+        "lib/net9.0/Vortice.Mathematics.xml",
+        "vortice.mathematics.2.1.1.nupkg.sha512",
+        "vortice.mathematics.nuspec"
+      ]
+    },
+    "Vortice.MediaFoundation/3.8.3": {
+      "sha512": "TeAN7tKrf1XfUxXe1+fukRvPCTW53DQUxuPR0pZLivuhmLlFCgpvb+EQWfCKENnEwbJnL+OdrHxWn2qUZiYMuA==",
+      "type": "package",
+      "path": "vortice.mediafoundation/3.8.3",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "build/Vortice.MediaFoundation.BindMapping.xml",
+        "build/Vortice.MediaFoundation.props",
+        "buildMultiTargeting/Vortice.MediaFoundation.props",
+        "lib/net10.0/Vortice.MediaFoundation.dll",
+        "lib/net10.0/Vortice.MediaFoundation.xml",
+        "lib/net8.0/Vortice.MediaFoundation.dll",
+        "lib/net8.0/Vortice.MediaFoundation.xml",
+        "lib/net9.0/Vortice.MediaFoundation.dll",
+        "lib/net9.0/Vortice.MediaFoundation.xml",
+        "vortice.mediafoundation.3.8.3.nupkg.sha512",
+        "vortice.mediafoundation.nuspec"
+      ]
+    },
+    "Vortice.XAudio2/3.8.3": {
+      "sha512": "1XSd7ZkMe8KIS36HYq1rdsru2n9PyaPwNjnREH8pNnlVOSaeLpSPMCAv4hX5P8VqgfpvKhPhCiM5kQ1OrKqxpg==",
+      "type": "package",
+      "path": "vortice.xaudio2/3.8.3",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "build/Vortice.XAudio2.BindMapping.xml",
+        "build/Vortice.XAudio2.props",
+        "buildMultiTargeting/Vortice.XAudio2.props",
+        "lib/net10.0/Vortice.XAudio2.dll",
+        "lib/net10.0/Vortice.XAudio2.xml",
+        "lib/net8.0/Vortice.XAudio2.dll",
+        "lib/net8.0/Vortice.XAudio2.xml",
+        "lib/net9.0/Vortice.XAudio2.dll",
+        "lib/net9.0/Vortice.XAudio2.xml",
+        "vortice.xaudio2.3.8.3.nupkg.sha512",
+        "vortice.xaudio2.nuspec"
+      ]
+    },
+    "WpfColorFontDialog/1.0.9": {
+      "sha512": "10mdVnJpikfnliSqr7lAyXe625CBfZTQsINV1GqJ3XWjM9xajXrDhIf2YSFAoooAD/6CIti5px2FfmCWxNIKWg==",
+      "type": "package",
+      "path": "wpfcolorfontdialog/1.0.9",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/net48/WpfColorFontDialog.dll",
+        "lib/net6.0-windows7.0/WpfColorFontDialog.dll",
+        "wpfcolorfontdialog.1.0.9.nupkg.sha512",
+        "wpfcolorfontdialog.nuspec"
+      ]
     }
   },
   "projectFileDependencyGroups": {
     "net11.0-windows": [
       "CommunityToolkit.Mvvm >= 8.4.0",
+      "Flyleaf.FFmpeg >= 9.0.1",
+      "FlyleafLib.Controls.WPF >= 1.8.0",
       "Microsoft.Data.Sqlite >= 9.0.0",
       "NAudio >= 2.2.1",
       "NAudio.Vorbis >= 1.5.0",
@@ -1058,6 +2235,14 @@
           "CommunityToolkit.Mvvm": {
             "target": "Package",
             "version": "[8.4.0, )"
+          },
+          "Flyleaf.FFmpeg": {
+            "target": "Package",
+            "version": "[9.0.1, )"
+          },
+          "FlyleafLib.Controls.WPF": {
+            "target": "Package",
+            "version": "[1.8.0, )"
           },
           "Microsoft.Data.Sqlite": {
             "target": "Package",

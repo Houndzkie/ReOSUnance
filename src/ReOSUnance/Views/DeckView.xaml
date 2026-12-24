@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:fl="clr-namespace:FlyleafLib.Controls.WPF;assembly=FlyleafLib.Controls.WPF"
              mc:Ignorable="d"
              d:DesignHeight="700"
              d:DesignWidth="1100">
@@ -161,15 +162,9 @@
                             <BlurEffect Radius="16" />
                         </Image.Effect>
                     </Image>
-                    <MediaElement x:Name="mediaVideoBackground"
-                                  Source="{Binding CurrentVideoPath}"
-                                  LoadedBehavior="Manual"
-                                  UnloadedBehavior="Stop"
-                                  Stretch="UniformToFill"
-                                  IsMuted="True"
+                    <fl:FlyleafME x:Name="videoHost"
                                   Opacity="0.72"
-                                  Visibility="{Binding ShouldShowVideoBackground, Converter={StaticResource BoolToVisibilityConverter}}"
-                                  MediaEnded="MediaVideoBackground_MediaEnded" />
+                                  Visibility="{Binding ShouldShowVideoBackground, Converter={StaticResource BoolToVisibilityConverter}}" />
                     <Rectangle>
                         <Rectangle.Fill>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -366,12 +361,24 @@
                                     Content="Save Custom Preset"
                                     Margin="10,0,0,0"
                                     Command="{Binding SaveCustomPresetCommand}" />
-                            <CheckBox Content="Show video background"
-                                      IsChecked="{Binding ShowVideoBackground, Mode=TwoWay}"
-                                      Visibility="{Binding HasVideoBackground, Converter={StaticResource BoolToVisibilityConverter}}"
-                                      VerticalAlignment="Center"
-                                      Margin="14,0,0,0"
-                                      Foreground="{StaticResource BrushTextMuted}" />
+                                                        <Button Content="Video BG"
+                                    Command="{Binding ToggleVideoBackgroundCommand}"
+                                    Visibility="{Binding HasVideoBackground, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    VerticalAlignment="Center"
+                                    Margin="14,0,0,0"
+                                    Padding="10,7"
+                                    ToolTip="Toggle beatmap video background">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ShowVideoBackground}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource BrushAccent}" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -380,6 +387,7 @@
         </Grid>
     </Grid>
 </UserControl>
+
 
 
 

@@ -22,7 +22,7 @@
         </Grid.Background>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
-            <RowDefinition Height="104" />
+            <RowDefinition Height="118" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="280" />
@@ -79,10 +79,6 @@
                             Style="{StaticResource NavButtonStyle}"
                             Command="{Binding NavigateVaultCommand}"
                             Content="◈  Modified Vault" />
-                    <Button x:Name="buttonNavListen"
-                            Style="{StaticResource NavButtonStyle}"
-                            Command="{Binding NavigateListenCommand}"
-                            Content="♫  Listen" />
                     <Button x:Name="buttonNavSettings"
                             Style="{StaticResource NavButtonStyle}"
                             Command="{Binding NavigateSettingsCommand}"
@@ -195,15 +191,53 @@
                         <Button x:Name="buttonSeekPreview"
                                 Content="⏮ Preview"
                                 Command="{Binding Deck.SeekToPreviewCommand}"
-                                Margin="0,0,10,0"
-                                Padding="14,8" />
-                        <Button x:Name="buttonPlayPause"
-                                Content="▶  Play / Pause"
+                                Margin="0,0,8,0"
+                                Padding="10,8" />
+                        <Button Command="{Binding Deck.PreviousTrackCommand}" Margin="0,0,6,0" Padding="10,8" Content="⏮" ToolTip="Previous" />
+                                                <Button x:Name="buttonPlayPause"
+                                Content="{Binding Deck.PlayPauseButtonText}"
                                 Command="{Binding Deck.PlayPauseCommand}"
-                                Style="{StaticResource AccentButtonStyle}"
-                                Margin="0,0,10,0"
-                                Padding="28,10"
-                                FontSize="14" />
+                                Margin="0,0,6,0"
+                                Padding="20,10"
+                                FontSize="18"
+                                FontWeight="Bold"
+                                Style="{StaticResource AccentButtonStyle}" /><Button Command="{Binding Deck.NextTrackCommand}" Margin="0,0,8,0" Padding="10,8" Content="⏭" ToolTip="Next" />
+                        <Button Command="{Binding Deck.ToggleShuffleCommand}" Margin="0,0,6,0" Padding="10,8" Content="Shuffle" ToolTip="Shuffle (random order)">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Deck.IsShuffleEnabled}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource BrushAccent}" />
+                                            <Setter Property="Foreground" Value="White" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Command="{Binding Deck.ToggleRepeatCommand}" Margin="0,0,6,0" Padding="10,8" Content="Repeat" ToolTip="Repeat">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Deck.IsRepeatEnabled}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource BrushAccent}" />
+                                            <Setter Property="Foreground" Value="White" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Command="{Binding Deck.ToggleAutoPlayCommand}" Margin="0,0,0,0" Padding="10,8" Content="Autoplay" ToolTip="Autoplay next track">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Deck.IsAutoPlayEnabled}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource BrushAccent}" />
+                                            <Setter Property="Foreground" Value="White" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                     </StackPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -252,18 +286,8 @@
                                 LargeChange="0.1"
                                 Value="{Binding Deck.Volume, Mode=TwoWay}" />
                     </StackPanel>
-                    <Grid HorizontalAlignment="Right">
-                        <StackPanel Orientation="Horizontal">
-                            <StackPanel.Style>
-                                <Style TargetType="StackPanel">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsListenActive}" Value="True">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </StackPanel.Style>
+                    <StackPanel HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button x:Name="buttonApplyPreset"
                                     Content="Apply Preset"
                                     Style="{StaticResource AccentButtonStyle}"
@@ -280,26 +304,11 @@
                                     Padding="18,10"
                                     ToolTip="Restore the original audio from the vault backup." />
                         </StackPanel>
-                        <WrapPanel HorizontalAlignment="Right">
-                            <WrapPanel.Style>
-                                <Style TargetType="WrapPanel">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsListenActive}" Value="True">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </WrapPanel.Style>
-                            <Button Content="⏮ Prev" Command="{Binding Listen.PreviousCommand}" Margin="0,0,8,0" Padding="12,8" />
-                            <Button Content="🔀 Shuffle" Command="{Binding Listen.ShufflePlayCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" Padding="12,8" />
-                            <Button Content="⏭ Next" Command="{Binding Listen.NextCommand}" Margin="0,0,8,0" Padding="12,8" />
-                            <Button Content="Repeat" Command="{Binding Listen.ToggleRepeatCommand}" Padding="12,8" />
-                        </WrapPanel>
-                    </Grid>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </Border>
     </Grid>
 </Window>
+
 

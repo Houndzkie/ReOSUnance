@@ -15,6 +15,7 @@ namespace ReOSUnance.Models
         public string Source { get; set; } = string.Empty;
         public string BackgroundImage { get; set; } = string.Empty;
         public string VideoFilename { get; set; } = string.Empty;
+        public int VideoStartMs { get; set; }
         public int PreviewTimeMs { get; set; }
         public double Bpm { get; set; }
         public string Difficulties { get; set; } = string.Empty;

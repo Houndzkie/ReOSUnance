@@ -182,16 +182,35 @@ namespace ReOSUnance.Services
 
             string videoFilename = string.Empty;
             string videoFullPath = string.Empty;
-            foreach (KeyValuePair<string, string> kv in fileMap)
+            int videoStartMs = 0;
+
+            (string eventVideoName, int eventStartMs) = FindVideoEvent(fileMap);
+            if (!string.IsNullOrWhiteSpace(eventVideoName))
             {
-                string ext = Path.GetExtension(kv.Key);
-                if (IsVideoExtension(ext) && File.Exists(kv.Value))
+                string? key = fileMap.Keys.FirstOrDefault(k => string.Equals(k, eventVideoName, StringComparison.OrdinalIgnoreCase));
+                if (key != null && fileMap.TryGetValue(key, out string? vPath) && File.Exists(vPath))
                 {
-                    // Prefer the largest video file if multiple exist.
-                    if (string.IsNullOrWhiteSpace(videoFullPath) || new FileInfo(kv.Value).Length > new FileInfo(videoFullPath).Length)
+                    videoFilename = key;
+                    videoFullPath = vPath;
+                    videoStartMs = eventStartMs;
+                }
+            }
+
+            // Fallback: detect by extension if .osu had no Video event or file mapping failed.
+            if (string.IsNullOrWhiteSpace(videoFullPath))
+            {
+                foreach (KeyValuePair<string, string> kv in fileMap)
+                {
+                    string ext = Path.GetExtension(kv.Key);
+                    if (IsVideoExtension(ext) && File.Exists(kv.Value))
                     {
-                        videoFilename = kv.Key;
-                        videoFullPath = kv.Value;
+                        // Prefer the largest video file if multiple exist.
+                        if (string.IsNullOrWhiteSpace(videoFullPath) || new FileInfo(kv.Value).Length > new FileInfo(videoFullPath).Length)
+                        {
+                            videoFilename = kv.Key;
+                            videoFullPath = kv.Value;
+                            videoStartMs = 0;
+                        }
                     }
                 }
             }
@@ -236,6 +255,7 @@ namespace ReOSUnance.Services
                 Source = source ?? string.Empty,
                 BackgroundImage = backgroundFilename ?? string.Empty,
                 VideoFilename = videoFilename,
+                VideoStartMs = videoStartMs,
                 PreviewTimeMs = previewTime < 0 ? 0 : previewTime,
                 Bpm = bpm,
                 Difficulties = string.Join(", ", difficulties),
@@ -326,6 +346,51 @@ namespace ReOSUnance.Services
             }
         }
 
+        private static (string filename, int startMs) FindVideoEvent(Dictionary<string, string> fileMap)
+        {
+            foreach (KeyValuePair<string, string> kv in fileMap)
+            {
+                if (!kv.Key.EndsWith(".osu", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!File.Exists(kv.Value)) continue;
+                try
+                {
+                    bool inEvents = false;
+                    foreach (string rawLine in File.ReadLines(kv.Value))
+                    {
+                        string line = rawLine.Trim();
+                        if (line.Length == 0 || line.StartsWith("//", StringComparison.Ordinal)) continue;
+                        if (line.StartsWith("[", StringComparison.Ordinal) && line.EndsWith("]", StringComparison.Ordinal))
+                        {
+                            inEvents = line.Equals("[Events]", StringComparison.OrdinalIgnoreCase);
+                            continue;
+                        }
+                        if (!inEvents) continue;
+
+                        // Format: Video,startTime,"filename",xOffset,yOffset  OR  1,startTime,"filename",...
+                        string[] parts = line.Split(',', 5);
+                        if (parts.Length < 3) continue;
+                        string type = parts[0].Trim();
+                        if (!type.Equals("Video", StringComparison.OrdinalIgnoreCase) && type != "1") continue;
+
+                        int startMs = 0;
+                        int.TryParse(parts[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out startMs);
+
+                        string name = parts[2].Trim().Trim('"');
+                        if (string.IsNullOrWhiteSpace(name)) continue;
+                        name = name.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
+                        name = Path.GetFileName(name);
+                        if (string.IsNullOrWhiteSpace(name)) continue;
+                        return (name, startMs);
+                    }
+                }
+                catch
+                {
+                    // ignore malformed .osu and try next
+                }
+            }
+
+            return (string.Empty, 0);
+        }
         private static bool IsVideoExtension(string? ext)
         {
             if (string.IsNullOrWhiteSpace(ext)) return false;
@@ -336,7 +401,10 @@ namespace ReOSUnance.Services
                 || ext.Equals(".m4v", StringComparison.OrdinalIgnoreCase)
                 || ext.Equals(".webm", StringComparison.OrdinalIgnoreCase)
                 || ext.Equals(".mpg", StringComparison.OrdinalIgnoreCase)
-                || ext.Equals(".mpeg", StringComparison.OrdinalIgnoreCase);
+                || ext.Equals(".mpeg", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".mkv", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".mov", StringComparison.OrdinalIgnoreCase)
+                || ext.Equals(".ogv", StringComparison.OrdinalIgnoreCase);
         }
 
         private static string GetString(dynamic? obj, string propertyName)
@@ -435,6 +503,8 @@ namespace ReOSUnance.Services
         }
     }
 }
+
+
 
 
 

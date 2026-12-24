@@ -1,6 +1,9 @@
 ﻿using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using FlyleafLib;
+using FlyleafLib.MediaPlayer;
 using ReOSUnance.ViewModels;
 
 namespace ReOSUnance.Views
@@ -8,17 +11,61 @@ namespace ReOSUnance.Views
     public partial class DeckView : UserControl
     {
         private DeckViewModel? _vm;
+        private Player? _videoPlayer;
+        private string _openedVideoPath = string.Empty;
 
         public DeckView()
         {
             InitializeComponent();
+            EnsurePlayer();
             DataContextChanged += DeckView_DataContextChanged;
             Unloaded += DeckView_Unloaded;
         }
 
+        private void EnsurePlayer()
+        {
+            try
+            {
+                EnsureEngineStarted();
+                _videoPlayer = new Player();
+                try { _videoPlayer.Config.Audio.VolumeMax = 0; } catch { }
+                videoHost.Player = _videoPlayer;
+            }
+            catch (Exception ex)
+            {
+                LogVideo($"player init failed: {ex.Message}");
+            }
+        }
+
+        private static bool _engineStarted;
+        private static readonly object _engineLock = new object();
+        private static void EnsureEngineStarted()
+        {
+            lock (_engineLock)
+            {
+                if (_engineStarted) return;
+                try
+                {
+                    string ffmpegDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ReOSUnance", "ffmpeg");
+                    Directory.CreateDirectory(ffmpegDir);
+                    Engine.Start(new EngineConfig
+                    {
+                        FFmpegPath = ffmpegDir
+                    });
+                    _engineStarted = true;
+                    LogVideo($"engine started. FFmpegPath={ffmpegDir}");
+                }
+                catch (Exception ex)
+                {
+                    LogVideo($"engine start failed: {ex.Message}");
+                    try { Engine.Start(new EngineConfig()); _engineStarted = true; } catch { }
+                }
+            }
+        }
+
         private void DeckView_Unloaded(object sender, RoutedEventArgs e)
         {
-            try { mediaVideoBackground.Stop(); } catch { }
+            try { _videoPlayer?.Stop(); } catch { }
         }
 
         private void DeckView_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -50,55 +97,97 @@ namespace ReOSUnance.Views
 
         private void SyncVideo(bool forceSeek)
         {
-            if (_vm == null || !_vm.ShouldShowVideoBackground)
+            if (_vm == null || _videoPlayer == null || !_vm.ShouldShowVideoBackground)
             {
-                try { mediaVideoBackground.Pause(); } catch { }
+                try { _videoPlayer?.Pause(); } catch { }
                 return;
             }
 
             try
             {
-                if (mediaVideoBackground.Source == null || mediaVideoBackground.Source.OriginalString != _vm.CurrentVideoPath)
+                string rawPath = _vm.CurrentVideoPath ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(rawPath) || !File.Exists(rawPath))
                 {
-                    mediaVideoBackground.Source = new Uri(_vm.CurrentVideoPath);
-                    mediaVideoBackground.Position = TimeSpan.FromSeconds(Math.Max(0, _vm.PositionSeconds));
+                    try { _videoPlayer.Pause(); } catch { }
+                    return;
                 }
+
+                string sourcePath = ResolvePlayableVideoPath(rawPath);
+                if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath)) return;
+
+                if (!string.Equals(_openedVideoPath, sourcePath, StringComparison.OrdinalIgnoreCase))
+                {
+                    LogVideo($"open source='{sourcePath}' raw='{rawPath}' startMs={_vm.CurrentVideoStartMs}");
+                    _videoPlayer.OpenAsync(sourcePath);
+                    _openedVideoPath = sourcePath;
+                }
+
+                long targetMs = (long)((_vm.PositionSeconds * 1000.0) - _vm.CurrentVideoStartMs);
+                if (targetMs < 0) targetMs = 0;
 
                 if (forceSeek)
                 {
-                    TimeSpan target = TimeSpan.FromSeconds(Math.Max(0, _vm.PositionSeconds));
-                    if (Math.Abs((mediaVideoBackground.Position - target).TotalSeconds) > 0.75)
+                    long curMs = _videoPlayer.CurTime / 10000; // ticks -> ms
+                    if (Math.Abs(curMs - targetMs) > 750)
                     {
-                        mediaVideoBackground.Position = target;
+                        _videoPlayer.Seek((int)Math.Min(int.MaxValue, targetMs));
                     }
                 }
 
                 if (_vm.IsPlaying)
                 {
-                    mediaVideoBackground.Play();
+                    if (!_videoPlayer.IsPlaying) _videoPlayer.Play();
                 }
                 else
                 {
-                    mediaVideoBackground.Pause();
+                    if (_videoPlayer.IsPlaying) _videoPlayer.Pause();
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // ignore video playback errors
+                LogVideo($"sync error: {ex}");
             }
         }
 
-        private void MediaVideoBackground_MediaEnded(object sender, RoutedEventArgs e)
+        private string ResolvePlayableVideoPath(string rawPath)
+        {
+            if (string.IsNullOrWhiteSpace(rawPath) || !File.Exists(rawPath)) return string.Empty;
+
+            string ext = Path.GetExtension(rawPath);
+            if (!string.IsNullOrWhiteSpace(ext)) return rawPath;
+
+            string originalExt = Path.GetExtension(_vm?.CurrentVideoFilename ?? string.Empty);
+            if (string.IsNullOrWhiteSpace(originalExt)) originalExt = ".mp4";
+
+            string cacheDir = Path.Combine(Path.GetTempPath(), "ReOSUnance", "video-cache");
+            Directory.CreateDirectory(cacheDir);
+            string cachePath = Path.Combine(cacheDir, Path.GetFileName(rawPath) + originalExt);
+            try
+            {
+                if (!File.Exists(cachePath))
+                {
+                    File.Copy(rawPath, cachePath, overwrite: false);
+                }
+                return cachePath;
+            }
+            catch (Exception ex)
+            {
+                LogVideo($"cache copy failed: {ex.Message}");
+                return rawPath;
+            }
+        }
+
+        private static void LogVideo(string message)
         {
             try
             {
-                mediaVideoBackground.Position = TimeSpan.Zero;
-                if (_vm?.IsPlaying == true)
-                {
-                    mediaVideoBackground.Play();
-                }
+                string logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ReOSUnance", "debug.log");
+                File.AppendAllText(logPath, $"{DateTime.Now:HH:mm:ss.fff} [video] {message}{Environment.NewLine}");
             }
             catch { }
         }
     }
 }
+
+
+

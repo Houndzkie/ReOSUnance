@@ -30,6 +30,10 @@ namespace ReOSUnance.ViewModels
         private double _appliedPunch;
         private double _appliedReverb;
         private string _appliedPresetName = string.Empty;
+        private readonly Random _random = new Random();
+        private List<Track> _queue = new List<Track>();
+        private int _queueIndex = -1;
+        private bool _suppressAutoAdvance;
 
         [ObservableProperty]
         private ObservableCollection<Track> tracks = new ObservableCollection<Track>();
@@ -73,6 +77,9 @@ namespace ReOSUnance.ViewModels
         [ObservableProperty]
         private bool isPlaying;
 
+        public string PlayPauseButtonText => IsPlaying ? "⏸" : "▶";
+        partial void OnIsPlayingChanged(bool value) => OnPropertyChanged(nameof(PlayPauseButtonText));
+
         [ObservableProperty]
         private double volume;
 
@@ -107,10 +114,25 @@ namespace ReOSUnance.ViewModels
         private bool isModifiedSelectedTrack;
 
         [ObservableProperty]
+        private bool isShuffleEnabled;
+
+        [ObservableProperty]
+        private bool isRepeatEnabled;
+
+        [ObservableProperty]
+        private bool isAutoPlayEnabled;
+
+        [ObservableProperty]
         private bool showVideoBackground = true;
 
         [ObservableProperty]
         private string currentVideoPath = string.Empty;
+
+        [ObservableProperty]
+        private string currentVideoFilename = string.Empty;
+
+        [ObservableProperty]
+        private int currentVideoStartMs;
 
         public bool HasVideoBackground => !string.IsNullOrWhiteSpace(CurrentVideoPath) && File.Exists(CurrentVideoPath);
         public bool ShouldShowVideoBackground => HasVideoBackground && ShowVideoBackground;
@@ -177,6 +199,7 @@ namespace ReOSUnance.ViewModels
             _positionTimer.Tick += PositionTimer_Tick;
 
             _watcherService.LibraryChanged += WatcherService_LibraryChanged;
+            _audioPlayerService.PlaybackStopped += AudioPlayerService_PlaybackStopped;
         }
 
         public async Task InitializeAsync()
@@ -300,6 +323,7 @@ namespace ReOSUnance.ViewModels
             OnPropertyChanged(nameof(CanApplyCurrentPreset));
             if (value != null)
             {
+                EnsureQueueForCurrentTrack();
                 Log($"Selected: {value.DisplayTitle} | path={value.AudioFullPath} | exists={System.IO.File.Exists(value.AudioFullPath)}");
                 string key = GetTrackKey(value);
                 if (string.Equals(key, _loadedTrackKey, StringComparison.OrdinalIgnoreCase) && _audioPlayerService.IsLoaded)
@@ -400,7 +424,7 @@ namespace ReOSUnance.ViewModels
             if (shouldStop)
             {
                 _loadVersion++;
-                _audioPlayerService.StopAndDispose();
+                _suppressAutoAdvance = true; try { _audioPlayerService.StopAndDispose(); } finally { _suppressAutoAdvance = false; }
                 _loadedTrackKey = string.Empty;
                 IsPlaying = false;
                 _positionTimer.Stop();
@@ -553,7 +577,7 @@ namespace ReOSUnance.ViewModels
             return $"{track.FolderPath}|{track.AudioFilename}";
         }
 
-        private async Task LoadAndPlayTrackAsync(Track track)
+        private async Task LoadAndPlayTrackAsync(Track track, bool forceReload = false)
         {
             int loadVersion = ++_loadVersion;
             string trackKey = GetTrackKey(track);
@@ -564,6 +588,16 @@ namespace ReOSUnance.ViewModels
                 {
                     ScanStatus = "Audio file is missing for this track.";
                     Log("LoadAndPlay missing file");
+                    return;
+                }
+
+                if (forceReload && string.Equals(trackKey, _loadedTrackKey, StringComparison.OrdinalIgnoreCase) && _audioPlayerService.IsLoaded)
+                {
+                    _audioPlayerService.Seek(TimeSpan.Zero);
+                    _audioPlayerService.Play();
+                    IsPlaying = true;
+                    UpdatePositionReadout();
+                    _positionTimer.Start();
                     return;
                 }
 
@@ -731,6 +765,9 @@ namespace ReOSUnance.ViewModels
                 NowPlayingArtist = "Select a song from your osu! library";
                 NowPlayingDetails = "BPM • Mapper";
                 NowPlayingBackgroundPath = string.Empty;
+                CurrentVideoPath = string.Empty;
+                CurrentVideoFilename = string.Empty;
+                CurrentVideoStartMs = 0;
                 IsModifiedSelectedTrack = false;
                 ApplyButtonText = "Apply to Beatmap (Ranked)";
                 return;
@@ -741,6 +778,9 @@ namespace ReOSUnance.ViewModels
             NowPlayingArtist = track.DisplayArtist;
             NowPlayingDetails = $"{track.DisplayBpm} • {track.DisplayMapper}";
             NowPlayingBackgroundPath = track.BackgroundFullPath;
+            CurrentVideoPath = track.VideoFullPath ?? string.Empty;
+            CurrentVideoFilename = track.VideoFilename ?? string.Empty;
+            CurrentVideoStartMs = track.VideoStartMs;
             IsModifiedSelectedTrack = track.IsModified;
             ApplyButtonText = track.IsModified ? "Restore Original" : "Apply to Beatmap (Ranked)";
         }
@@ -792,6 +832,23 @@ namespace ReOSUnance.ViewModels
             {
                 _watcherService.Start(songsPath);
             }
+        }
+
+                private void AudioPlayerService_PlaybackStopped(object? sender, EventArgs e)
+        {
+            System.Windows.Application.Current?.Dispatcher?.InvokeAsync(() =>
+            {
+                if (_suppressAutoAdvance) return;
+                if (!IsAutoPlayEnabled) return;
+
+                TimeSpan total = _audioPlayerService.TotalTime;
+                TimeSpan current = _audioPlayerService.CurrentTime;
+                bool endedNaturally = total.TotalSeconds > 1 && (total - current).TotalSeconds <= 2.0;
+                if (!endedNaturally) return;
+
+                EnsureQueueForCurrentTrack();
+                NextTrack(auto: true);
+            });
         }
 
         private void WatcherService_LibraryChanged(object? sender, EventArgs e)
@@ -894,7 +951,7 @@ namespace ReOSUnance.ViewModels
                     if (_audioPlayerService.IsLoaded && string.Equals(_audioPlayerService.CurrentPath, track.AudioFullPath, StringComparison.OrdinalIgnoreCase))
                     {
                         _loadVersion++;
-                        _audioPlayerService.StopAndDispose();
+                        _suppressAutoAdvance = true; try { _audioPlayerService.StopAndDispose(); } finally { _suppressAutoAdvance = false; }
                         _loadedTrackKey = string.Empty;
                         IsPlaying = false;
                         _positionTimer.Stop();
@@ -995,7 +1052,7 @@ namespace ReOSUnance.ViewModels
                     if (_audioPlayerService.IsLoaded && string.Equals(_audioPlayerService.CurrentPath, track.AudioFullPath, StringComparison.OrdinalIgnoreCase))
                     {
                         _loadVersion++;
-                        _audioPlayerService.StopAndDispose();
+                        _suppressAutoAdvance = true; try { _audioPlayerService.StopAndDispose(); } finally { _suppressAutoAdvance = false; }
                         _loadedTrackKey = string.Empty;
                         IsPlaying = false;
                         _positionTimer.Stop();
@@ -1089,6 +1146,188 @@ namespace ReOSUnance.ViewModels
             }
         }
 
+                [RelayCommand]
+        private void ShufflePlay()
+        {
+            List<Track> source = Tracks.Count > 0 ? Tracks.ToList() : _allTracks;
+            if (source.Count == 0) return;
+            IsShuffleEnabled = true;
+            Track start = SelectedTrack ?? source[_random.Next(source.Count)];
+            _queue = BuildQueue(start);
+            _queueIndex = 0;
+            PlayQueueIndex();
+        }
+
+        [RelayCommand]
+        private void ToggleShuffle()
+        {
+            IsShuffleEnabled = !IsShuffleEnabled;
+            if (SelectedTrack != null)
+            {
+                _queue = BuildQueue(SelectedTrack);
+                _queueIndex = 0;
+            }
+        }
+
+        [RelayCommand]
+        private void NextTrack()
+        {
+            NextTrack(auto: false);
+        }
+
+        private void NextTrack(bool auto)
+        {
+            EnsureQueueForCurrentTrack();
+            if (_queue.Count == 0)
+            {
+                List<Track> source = Tracks.Count > 0 ? Tracks.ToList() : _allTracks;
+                if (source.Count == 0) return;
+                Track start = SelectedTrack ?? source[0];
+                _queue = BuildQueue(start);
+                _queueIndex = 0;
+            }
+
+            if (_queueIndex < 0 || _queueIndex >= _queue.Count)
+            {
+                _queueIndex = 0;
+            }
+
+            if (_queueIndex < _queue.Count - 1)
+            {
+                _queueIndex++;
+                PlayQueueIndex();
+            }
+            else if (IsRepeatEnabled && _queue.Count > 0)
+            {
+                _queueIndex = 0;
+                PlayQueueIndex();
+            }
+            else if (!auto)
+            {
+                // reached end with repeat off: stay on current track
+            }
+        }
+
+        [RelayCommand]
+        private void PreviousTrack()
+        {
+            EnsureQueueForCurrentTrack();
+            if (_queue.Count == 0) return;
+
+            if (_audioPlayerService.CurrentTime.TotalSeconds > 3)
+            {
+                _audioPlayerService.Seek(TimeSpan.Zero);
+                UpdatePositionReadout();
+                return;
+            }
+
+            if (_queueIndex > 0)
+            {
+                _queueIndex--;
+                PlayQueueIndex();
+            }
+            else if (IsRepeatEnabled && _queue.Count > 0)
+            {
+                _queueIndex = _queue.Count - 1;
+                PlayQueueIndex();
+            }
+        }
+
+        [RelayCommand]
+        private void ToggleRepeat()
+        {
+            IsRepeatEnabled = !IsRepeatEnabled;
+            if (IsRepeatEnabled) IsAutoPlayEnabled = false;
+        }
+
+        [RelayCommand]
+        private void ToggleAutoPlay()
+        {
+            IsAutoPlayEnabled = !IsAutoPlayEnabled;
+            if (IsAutoPlayEnabled) IsRepeatEnabled = false;
+        }
+
+        [RelayCommand]
+        private void ToggleVideoBackground()
+        {
+            ShowVideoBackground = !ShowVideoBackground;
+        }
+
+                private List<Track> BuildQueue(Track start)
+        {
+            List<Track> source = _allTracks.Count > 0 ? _allTracks.ToList() : Tracks.ToList();
+            if (source.Count == 0) return new List<Track> { start };
+
+            if (!IsShuffleEnabled)
+            {
+                List<Track> ordered = source
+                    .OrderBy(t => t.DisplayTitle, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(t => t.DisplayArtist, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                // Ensure start exists in queue
+                if (!ordered.Any(t => SameTrack(t, start)))
+                {
+                    ordered.Insert(0, start);
+                }
+                return ordered;
+            }
+
+            List<Track> queue = new List<Track> { start };
+            List<Track> rest = source.Where(t => !SameTrack(t, start)).ToList();
+            for (int i = rest.Count - 1; i > 0; i--)
+            {
+                int j = _random.Next(i + 1);
+                (rest[i], rest[j]) = (rest[j], rest[i]);
+            }
+            queue.AddRange(rest);
+            return queue;
+        }
+
+                private void PlayQueueIndex()
+        {
+            if (_queueIndex < 0 || _queueIndex >= _queue.Count) return;
+            Track track = _queue[_queueIndex];
+            if (ReferenceEquals(SelectedTrack, track))
+            {
+                // Same selection won't trigger OnSelectedTrackChanged; force reload/play.
+                _ = LoadAndPlayTrackAsync(track, forceReload: true);
+            }
+            else
+            {
+                SelectedTrack = track; // OnSelectedTrackChanged will load/play
+            }
+        }
+
+        private void EnsureQueueForCurrentTrack()
+        {
+            Track? current = SelectedTrack;
+            if (current == null) return;
+
+            if (_queue.Count == 0)
+            {
+                _queue = BuildQueue(current);
+                _queueIndex = 0;
+                return;
+            }
+
+            int idx = _queue.FindIndex(t => SameTrack(t, current));
+            if (idx >= 0)
+            {
+                _queueIndex = idx;
+            }
+            else
+            {
+                _queue = BuildQueue(current);
+                _queueIndex = 0;
+            }
+        }
+        private static bool SameTrack(Track a, Track b)
+        {
+            return string.Equals(a.FolderPath, b.FolderPath, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(a.AudioFilename, b.AudioFilename, StringComparison.OrdinalIgnoreCase);
+        }
+
         private void UpdateTrackInCollections(Track track)
         {
             for (int i = 0; i < _allTracks.Count; i++)
@@ -1168,6 +1407,21 @@ namespace ReOSUnance.ViewModels
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

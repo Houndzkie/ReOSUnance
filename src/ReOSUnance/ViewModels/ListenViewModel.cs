@@ -58,10 +58,13 @@ namespace ReOSUnance.ViewModels
         partial void OnShowVideoBackgroundChanged(bool value) => OnPropertyChanged(nameof(ShouldShowVideoBackground));
         partial void OnCurrentVideoPathChanged(string value) { OnPropertyChanged(nameof(HasVideoBackground)); OnPropertyChanged(nameof(ShouldShowVideoBackground)); }
 
-        public ListenViewModel(DatabaseService databaseService, AudioPlayerService audioPlayerService)
+        private readonly Action<Track>? _onTrackPlayed;
+
+        public ListenViewModel(DatabaseService databaseService, AudioPlayerService audioPlayerService, Action<Track>? onTrackPlayed = null)
         {
             _databaseService = databaseService;
             _audioPlayerService = audioPlayerService;
+            _onTrackPlayed = onTrackPlayed;
             _audioPlayerService.PlaybackStopped += AudioPlayerService_PlaybackStopped;
         }
 
