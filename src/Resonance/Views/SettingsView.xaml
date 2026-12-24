@@ -1,4 +1,4 @@
-<UserControl x:Class="Resonance.Views.SettingsView"
+﻿<UserControl x:Class="Resonance.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -22,7 +22,7 @@
             <Border Background="{StaticResource BrushSurface}" CornerRadius="14" Padding="20" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="osu!lazer Data Folder" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Text="Resonance reads your osu!lazer library from this folder (it contains client.realm and the files store). Default: %AppData%\osu"
+                    <TextBlock Text="ReOSUnance reads your osu!lazer library from this folder (it contains client.realm and the files store). Default: %AppData%\osu"
                                Foreground="{StaticResource BrushTextMuted}"
                                Margin="0,6,0,12"
                                TextWrapping="Wrap" />
@@ -48,7 +48,7 @@
             <Border Background="{StaticResource BrushSurface}" CornerRadius="14" Padding="20" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="FFmpeg (Inject Mode)" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Text="Used for offline rendering when applying presets to beatmap audio. Resonance looks in ./tools/ffmpeg.exe or your system PATH."
+                    <TextBlock Text="Used for offline rendering when applying presets to beatmap audio. ReOSUnance looks in ./tools/ffmpeg.exe or your system PATH."
                                Foreground="{StaticResource BrushTextMuted}"
                                Margin="0,6,0,12"
                                TextWrapping="Wrap" />
@@ -73,7 +73,7 @@
             <Border Background="{StaticResource BrushSurface}" CornerRadius="14" Padding="20">
                 <StackPanel>
                     <TextBlock Text="Safety" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Text="Resonance never edits .osu files. When you apply a preset, the original audio is backed up to %AppData%\Resonance\Vault before swapping."
+                    <TextBlock Text="ReOSUnance never edits .osu files. When you apply a preset, the original audio is backed up to %AppData%\ReOSUnance\Vault before swapping."
                                Foreground="{StaticResource BrushTextMuted}"
                                Margin="0,6,0,0"
                                TextWrapping="Wrap" />
@@ -87,3 +87,4 @@
         </StackPanel>
     </Grid>
 </UserControl>
+

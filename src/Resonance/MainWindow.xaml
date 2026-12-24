@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Resonance - osu! Live Audio Engine"
+        Title="ReOSUnance"
         Height="900"
         Width="1500"
         MinHeight="760"
@@ -57,7 +57,7 @@
                             <TextBlock Text="R" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="RESONANCE"
+                            <TextBlock Text="ReOSUnance"
                                        FontSize="24"
                                        FontWeight="Bold"
                                        Foreground="#FFF6F5FA" />

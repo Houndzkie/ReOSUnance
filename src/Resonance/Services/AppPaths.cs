@@ -4,13 +4,38 @@ namespace Resonance.Services
 {
     public static class AppPaths
     {
+        private static string? _appDataRoot;
+
         public static string AppDataRoot
         {
             get
             {
-                string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Resonance");
-                Directory.CreateDirectory(root);
-                return root;
+                if (!string.IsNullOrWhiteSpace(_appDataRoot))
+                {
+                    return _appDataRoot;
+                }
+
+                string preferred = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ReOSUnance");
+                string legacy = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Resonance");
+
+                if (!Directory.Exists(preferred) && Directory.Exists(legacy))
+                {
+                    try
+                    {
+                        Directory.Move(legacy, preferred);
+                    }
+                    catch
+                    {
+                        // If move fails (in use/permissions), keep using the legacy folder.
+                        _appDataRoot = legacy;
+                        Directory.CreateDirectory(_appDataRoot);
+                        return _appDataRoot;
+                    }
+                }
+
+                Directory.CreateDirectory(preferred);
+                _appDataRoot = preferred;
+                return _appDataRoot;
             }
         }
 

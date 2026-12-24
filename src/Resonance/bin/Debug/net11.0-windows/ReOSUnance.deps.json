@@ -6,7 +6,7 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v11.0": {
-      "Resonance/0.1.0": {
+      "ReOSUnance/0.1.0": {
         "dependencies": {
           "CommunityToolkit.Mvvm": "8.4.0",
           "Microsoft.Data.Sqlite": "9.0.0",
@@ -17,7 +17,7 @@
           "SoundTouch.Net.NAudioSupport": "2.3.2"
         },
         "runtime": {
-          "Resonance.dll": {}
+          "ReOSUnance.dll": {}
         }
       },
       "CommunityToolkit.Mvvm/8.4.0": {
@@ -510,7 +510,7 @@
     }
   },
   "libraries": {
-    "Resonance/0.1.0": {
+    "ReOSUnance/0.1.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

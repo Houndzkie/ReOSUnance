@@ -243,8 +243,10 @@ namespace Resonance.ViewModels
             if (!string.IsNullOrWhiteSpace(query))
             {
                 filtered = filtered.Where(t =>
-                    ContainsIgnoreCase(t.DisplayTitle, query) ||
-                    ContainsIgnoreCase(t.DisplayArtist, query) ||
+                    ContainsIgnoreCase(t.Title, query) ||
+                    ContainsIgnoreCase(t.TitleUnicode, query) ||
+                    ContainsIgnoreCase(t.Artist, query) ||
+                    ContainsIgnoreCase(t.ArtistUnicode, query) ||
                     ContainsIgnoreCase(t.Creator, query) ||
                     ContainsIgnoreCase(t.Source, query) ||
                     ContainsIgnoreCase(t.Difficulties, query) ||

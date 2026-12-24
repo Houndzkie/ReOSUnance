@@ -52,6 +52,9 @@ namespace Resonance.ViewModels
         private string nowPlayingTitle = "No track selected";
 
         [ObservableProperty]
+        private string nowPlayingTitleSecondary = string.Empty;
+
+        [ObservableProperty]
         private string nowPlayingArtist = "Select a song from your osu! library";
 
         [ObservableProperty]
@@ -470,8 +473,10 @@ namespace Resonance.ViewModels
             if (!string.IsNullOrWhiteSpace(query))
             {
                 filtered = filtered.Where(t =>
-                    ContainsIgnoreCase(t.DisplayTitle, query) ||
-                    ContainsIgnoreCase(t.DisplayArtist, query) ||
+                    ContainsIgnoreCase(t.Title, query) ||
+                    ContainsIgnoreCase(t.TitleUnicode, query) ||
+                    ContainsIgnoreCase(t.Artist, query) ||
+                    ContainsIgnoreCase(t.ArtistUnicode, query) ||
                     ContainsIgnoreCase(t.Creator, query) ||
                     ContainsIgnoreCase(t.Source, query) ||
                     ContainsIgnoreCase(t.Difficulties, query) ||
@@ -599,8 +604,9 @@ namespace Resonance.ViewModels
             if (track == null)
             {
                 NowPlayingTitle = "No track selected";
+                NowPlayingTitleSecondary = string.Empty;
                 NowPlayingArtist = "Select a song from your osu! library";
-                NowPlayingDetails = "BPM Ã¢â‚¬â€ Ã¢â‚¬Â¢ Mapper Ã¢â‚¬â€";
+                NowPlayingDetails = "BPM • Mapper";
                 NowPlayingBackgroundPath = string.Empty;
                 IsModifiedSelectedTrack = false;
                 ApplyButtonText = "Apply to Beatmap (Ranked)";
@@ -608,8 +614,9 @@ namespace Resonance.ViewModels
             }
 
             NowPlayingTitle = track.DisplayTitle;
+            NowPlayingTitleSecondary = track.DisplayTitleSecondary;
             NowPlayingArtist = track.DisplayArtist;
-            NowPlayingDetails = $"{track.DisplayBpm} Ã¢â‚¬Â¢ {track.DisplayMapper}";
+            NowPlayingDetails = $"{track.DisplayBpm} • {track.DisplayMapper}";
             NowPlayingBackgroundPath = track.BackgroundFullPath;
             IsModifiedSelectedTrack = track.IsModified;
             ApplyButtonText = track.IsModified ? "Restore Original" : "Apply to Beatmap (Ranked)";
@@ -900,7 +907,7 @@ namespace Resonance.ViewModels
         {
             System.Windows.MessageBoxResult result = System.Windows.MessageBox.Show(
                 message,
-                "Resonance - File Locked",
+                "ReOSUnance - File Locked",
                 System.Windows.MessageBoxButton.YesNo,
                 System.Windows.MessageBoxImage.Warning);
             return result == System.Windows.MessageBoxResult.Yes;
@@ -934,4 +941,5 @@ namespace Resonance.ViewModels
         }
     }
 }
+
 

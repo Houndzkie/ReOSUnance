@@ -10,12 +10,12 @@
 using System;
 using System.Reflection;
 
-[assembly: System.Reflection.AssemblyCompanyAttribute("Resonance")]
+[assembly: System.Reflection.AssemblyCompanyAttribute("ReOSUnance")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0+c0a5090b99ec77db0967791d596414353a66fb29")]
-[assembly: System.Reflection.AssemblyProductAttribute("Resonance")]
-[assembly: System.Reflection.AssemblyTitleAttribute("Resonance")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0+c5f284e237a2cb9f47a9d0e8db627226778d9be8")]
+[assembly: System.Reflection.AssemblyProductAttribute("ReOSUnance")]
+[assembly: System.Reflection.AssemblyTitleAttribute("ReOSUnance")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.1.0.0")]
 [assembly: System.Runtime.Versioning.TargetPlatformAttribute("Windows7.0")]
 [assembly: System.Runtime.Versioning.SupportedOSPlatformAttribute("Windows7.0")]

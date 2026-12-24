@@ -60,7 +60,7 @@ namespace Resonance {
             
             #line default
             #line hidden
-            System.Uri resourceLocater = new System.Uri("/Resonance;V0.1.0.0;component/app.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/ReOSUnance;component/app.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\App.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

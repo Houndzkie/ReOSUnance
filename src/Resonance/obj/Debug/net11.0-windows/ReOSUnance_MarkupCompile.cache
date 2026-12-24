@@ -1,5 +1,5 @@
-﻿Resonance
-0.1.0.0
+﻿ReOSUnance
+
 
 winexe
 C#
@@ -12,9 +12,9 @@ TRACE;DEBUG;NET;NET11_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_O
 C:\Users\helge\Desktop\Personal Projects\Resonance\src\Resonance\App.xaml
 61661892202
 
-3581257044
+33-1365630827
 241-888319617
 MainWindow.xaml;Themes\DarkTheme.xaml;Views\DeckView.xaml;Views\ListenView.xaml;Views\SettingsView.xaml;Views\VaultView.xaml;
 
-True
+False
 

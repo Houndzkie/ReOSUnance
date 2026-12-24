@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -150,7 +150,7 @@ namespace Resonance.ViewModels
         {
             System.Windows.MessageBoxResult result = System.Windows.MessageBox.Show(
                 message,
-                "Resonance - File Locked",
+                "ReOSUnance - File Locked",
                 System.Windows.MessageBoxButton.YesNo,
                 System.Windows.MessageBoxImage.Warning);
             return result == System.Windows.MessageBoxResult.Yes;
@@ -169,3 +169,4 @@ namespace Resonance.ViewModels
         }
     }
 }
+
