@@ -52,7 +52,7 @@ It scans your local lazer data, lets you preview tracks with real-time effects, 
 ```text
 ReOSUnance.slnx
 src/
-  Resonance/
+  ReOSUnance/
     Audio/          # DSP/sample providers (filters, reverb, SoundTouch)
     Converters/     # WPF value converters
     Models/         # Track, presets, settings, vault records
@@ -65,7 +65,7 @@ src/
 ## Requirements
 
 - Windows (WPF desktop app)
-- .NET SDK compatible with the project target: `net11.0-windows` (see `src/Resonance/Resonance.csproj`)
+- .NET SDK compatible with the project target: `net11.0-windows` (see `src/ReOSUnance/ReOSUnance.csproj`)
 - A local **osu!lazer** installation/data folder (contains `client.realm` and `files/`)
 - **FFmpeg** (`ffmpeg.exe`) for "Apply to Beatmap" rendering (playback/effects preview can still work without rendering)
 
@@ -84,10 +84,10 @@ Using the .NET CLI:
 
 ```bash
 dotnet build ReOSUnance.slnx
-dotnet run --project src/Resonance/Resonance.csproj
+dotnet run --project src/ReOSUnance/ReOSUnance.csproj
 ```
 
-Or open `ReOSUnance.slnx` in Visual Studio and run the `Resonance` project.
+Or open `ReOSUnance.slnx` in Visual Studio and run the `ReOSUnance` project.
 
 ### 3. Configure the app
 
@@ -111,9 +111,12 @@ Or open `ReOSUnance.slnx` in Visual Studio and run the `Resonance` project.
 ## Development
 
 - Solution: `ReOSUnance.slnx`
-- Main app project: `src/Resonance/Resonance.csproj`
-- App entry/UI: `src/Resonance/MainWindow.xaml`, `src/Resonance/MainWindow.xaml.cs`
+- Main app project: `src/ReOSUnance/ReOSUnance.csproj`
+- App entry/UI: `src/ReOSUnance/MainWindow.xaml`, `src/ReOSUnance/MainWindow.xaml.cs`
 
 ## License
 
 No license file is currently included in this repository.
+
+
+
