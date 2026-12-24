@@ -1,20 +1,21 @@
 ﻿# ReOSUnance
 
-ReOSUnance is a Windows desktop audio studio for your **osu!lazer** music library.  
-It scans your local lazer data, lets you preview tracks with real-time effects, and can render those effects to beatmap audio files (with an automatic backup/restore flow).
-
-> Built with WPF (.NET) and named `ReOSUnance` in this repository.
+ReOSUnance is a Windows desktop audio studio for your **osu!lazer** music library.
+It scans your local lazer data, lets you preview tracks with real-time effects, and can render those effects to beatmap audio files with an automatic backup/restore flow.
 
 ## Features
 
 - **osu!lazer library scanning**
-  - Reads beatmap metadata from osu!lazer's `client.realm`.
-  - Resolves audio files from the lazer `files/` store.
+  - Reads beatmap metadata from osu!lazer's `client.realm` (read-only).
+  - Resolves audio/background/video files from the lazer hashed `files/` store.
   - Supports library refresh/watching so the track list stays up to date.
 
-- **Deck mode (real-time playback + DSP)**
-  - Play/pause/stop and seek controls.
-  - Adjustable audio effects:
+- **Deck mode (playback + DSP)**
+  - Play/pause, seek, preview jump, previous/next controls.
+  - Playback controls: **Random** (`🔀`), **Loop** (`🔁`), and **Autoplay** (toggle buttons).
+  - Random plays the next track in random order (lexicographic when off).
+  - Loop repeats the current track when it ends.
+  - Real-time effects:
     - Pitch (semitones)
     - Tempo
     - Punch (EQ)
@@ -22,18 +23,20 @@ It scans your local lazer data, lets you preview tracks with real-time effects, 
   - Built-in presets: `Original`, `Nightcore 1.0x`, `Soft NC`, `Daycore`.
   - Save custom presets.
 
+- **Beatmap video background (optional)**
+  - When a beatmap has a video, ReOSUnance can show it in Deck mode (muted, synced to audio position).
+  - Video background is on by default when available and can be toggled with the **Video BG** button.
+  - Static background image remains the fallback.
+
 - **Apply to beatmap audio (with backup)**
   - Render the current preset to a beatmap's audio file using FFmpeg.
   - Creates a vault backup before modifying audio.
   - Restore the original audio from the vault.
-  - Designed to modify audio only (the UI notes it never touches `.osu` files).
+  - Designed to modify audio only (never touches `.osu` files).
 
 - **Modified Vault**
   - View tracks that were modified.
-  - Restore original audio files.
-
-- **Listen view**
-  - Browse/listen to tracks from the library.
+  - Restore original audio files (single or all).
 
 - **Settings & status**
   - Configure the osu!lazer data/songs path.
@@ -43,6 +46,7 @@ It scans your local lazer data, lets you preview tracks with real-time effects, 
 
 - **UI:** WPF (XAML) with `CommunityToolkit.Mvvm`
 - **Audio playback/DSP:** NAudio, NAudio.Vorbis, SoundTouch.Net
+- **Video background:** Flyleaf (`FlyleafLib` / `FlyleafLib.Controls.WPF`) + FFmpeg shared binaries
 - **osu!lazer data access:** Realm (`client.realm`, read-only dynamic access)
 - **Storage:** SQLite (`Microsoft.Data.Sqlite`)
 - **Rendering:** FFmpeg (external executable)
@@ -57,7 +61,7 @@ src/
     Converters/     # WPF value converters
     Models/         # Track, presets, settings, vault records
     Services/       # Scanning, playback, rendering, vault, settings, DB
-    ViewModels/     # MVVM view models (Deck/Vault/Listen/Settings/Main)
+    ViewModels/     # MVVM view models (Deck/Vault/Settings/Main)
     Views/          # WPF views
     Themes/         # Dark theme resources
 ```
@@ -67,7 +71,8 @@ src/
 - Windows (WPF desktop app)
 - .NET SDK compatible with the project target: `net11.0-windows` (see `src/ReOSUnance/ReOSUnance.csproj`)
 - A local **osu!lazer** installation/data folder (contains `client.realm` and `files/`)
-- **FFmpeg** (`ffmpeg.exe`) for "Apply to Beatmap" rendering (playback/effects preview can still work without rendering)
+- **FFmpeg** (`ffmpeg.exe`) for "Apply Preset" rendering (preview/playback works without rendering)
+- For video backgrounds: Flyleaf-compatible FFmpeg **shared** DLLs in `%AppData%\ReOSUnance\ffmpeg`
 
 ## Getting Started
 
@@ -93,20 +98,23 @@ Or open `ReOSUnance.slnx` in Visual Studio and run the `ReOSUnance` project.
 
 1. Open **Settings**.
 2. Set your osu!lazer data path (the folder that contains `client.realm`).
-3. Make sure FFmpeg is available/configured if you want to use **Apply to Beatmap (Ranked)** / rendering.
+3. Make sure FFmpeg is available/configured if you want to use **Apply Preset** rendering.
+4. Rescan the library after first setup (and after updates that add new scanned metadata).
 
 ## How It Works (High Level)
 
 - **Scanning:** `OsuLibraryScanner` opens `client.realm` in read-only mode and builds a track list from beatmap sets.
 - **Playback:** `AudioPlayerService` loads audio (including `.ogg` via Vorbis) and applies SoundTouch/punch/reverb processing in real time.
+- **Video:** Deck mode resolves beatmap video events from `.osu` files and plays video via Flyleaf (muted, synced to audio).
 - **Rendering:** `AudioRenderService` uses FFmpeg to render the selected preset to an output audio file.
 - **Safety:** `VaultService` stores original audio backups so modified tracks can be restored.
 
 ## Notes / Limitations
 
-- This project targets `net11.0-windows` as configured in the `.csproj`. If you don't have that SDK installed, update the target framework to a locally installed Windows .NET SDK version.
+- This project targets `net11.0-windows` as configured in the `.csproj`. If you don't have that SDK installed, install a compatible Windows .NET SDK.
 - Rendering depends on FFmpeg; if FFmpeg is missing, apply/render features are limited.
-- The repository currently includes some generated `bin/` and `obj/` files from earlier commits. You may want to clean/build locally depending on your environment.
+- Video background playback depends on Flyleaf + FFmpeg shared binaries; if they are missing, the app still runs but video background may be unavailable.
+- ReOSUnance modifies beatmap audio files (with backup/restore). It does not modify `.osu` chart files.
 
 ## Development
 
@@ -117,6 +125,3 @@ Or open `ReOSUnance.slnx` in Visual Studio and run the `ReOSUnance` project.
 ## License
 
 No license file is currently included in this repository.
-
-
-
