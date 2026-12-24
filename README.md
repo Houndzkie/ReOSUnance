@@ -1,7 +1,10 @@
 ﻿# ReOSUnance
 
 ReOSUnance is a Windows desktop audio studio for your **osu!lazer** music library.
-It scans your local lazer data, lets you preview tracks with real-time effects, and can render those effects to beatmap audio files with an automatic backup/restore flow.
+
+The main purpose is to let you **modify/tune osu!lazer beatmap audio** (pitch/tempo/effects) without changing gameplay timing. For example, you can make a map sound like **Nightcore** but keep it at normal speed (instead of using Double Time/Nightcore mods), so you can play the beatmap normally while keeping the vibe you want. ReOSUnance applies changes to the audio file (with backup/restore) and does **not** touch `.osu` chart files.
+
+It also works as a simple **Spotify-like player for your downloaded osu! beatmaps/songs**, so you can browse and listen to your library with shuffle/random, loop, and autoplay controls.
 
 ## Features
 
