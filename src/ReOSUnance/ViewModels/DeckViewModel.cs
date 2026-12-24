@@ -114,10 +114,10 @@ namespace ReOSUnance.ViewModels
         private bool isModifiedSelectedTrack;
 
         [ObservableProperty]
-        private bool isShuffleEnabled;
+        private bool isRandomEnabled;
 
         [ObservableProperty]
-        private bool isRepeatEnabled;
+        private bool isLoopEnabled;
 
         [ObservableProperty]
         private bool isAutoPlayEnabled;
@@ -839,12 +839,22 @@ namespace ReOSUnance.ViewModels
             System.Windows.Application.Current?.Dispatcher?.InvokeAsync(() =>
             {
                 if (_suppressAutoAdvance) return;
-                if (!IsAutoPlayEnabled) return;
 
                 TimeSpan total = _audioPlayerService.TotalTime;
                 TimeSpan current = _audioPlayerService.CurrentTime;
                 bool endedNaturally = total.TotalSeconds > 1 && (total - current).TotalSeconds <= 2.0;
                 if (!endedNaturally) return;
+
+                if (IsLoopEnabled)
+                {
+                    if (SelectedTrack != null)
+                    {
+                        _ = LoadAndPlayTrackAsync(SelectedTrack, forceReload: true);
+                    }
+                    return;
+                }
+
+                if (!IsAutoPlayEnabled) return;
 
                 EnsureQueueForCurrentTrack();
                 NextTrack(auto: true);
@@ -1151,22 +1161,11 @@ namespace ReOSUnance.ViewModels
         {
             List<Track> source = Tracks.Count > 0 ? Tracks.ToList() : _allTracks;
             if (source.Count == 0) return;
-            IsShuffleEnabled = true;
+            IsRandomEnabled = true;
             Track start = SelectedTrack ?? source[_random.Next(source.Count)];
             _queue = BuildQueue(start);
             _queueIndex = 0;
             PlayQueueIndex();
-        }
-
-        [RelayCommand]
-        private void ToggleShuffle()
-        {
-            IsShuffleEnabled = !IsShuffleEnabled;
-            if (SelectedTrack != null)
-            {
-                _queue = BuildQueue(SelectedTrack);
-                _queueIndex = 0;
-            }
         }
 
         [RelayCommand]
@@ -1197,14 +1196,11 @@ namespace ReOSUnance.ViewModels
                 _queueIndex++;
                 PlayQueueIndex();
             }
-            else if (IsRepeatEnabled && _queue.Count > 0)
+            else if (_queue.Count > 0)
             {
+                // End of queue: wrap for manual next/random navigation.
                 _queueIndex = 0;
                 PlayQueueIndex();
-            }
-            else if (!auto)
-            {
-                // reached end with repeat off: stay on current track
             }
         }
 
@@ -1226,7 +1222,7 @@ namespace ReOSUnance.ViewModels
                 _queueIndex--;
                 PlayQueueIndex();
             }
-            else if (IsRepeatEnabled && _queue.Count > 0)
+            else if (_queue.Count > 0)
             {
                 _queueIndex = _queue.Count - 1;
                 PlayQueueIndex();
@@ -1234,17 +1230,26 @@ namespace ReOSUnance.ViewModels
         }
 
         [RelayCommand]
-        private void ToggleRepeat()
+        private void ToggleLoop()
         {
-            IsRepeatEnabled = !IsRepeatEnabled;
-            if (IsRepeatEnabled) IsAutoPlayEnabled = false;
+            IsLoopEnabled = !IsLoopEnabled;
         }
 
         [RelayCommand]
         private void ToggleAutoPlay()
         {
             IsAutoPlayEnabled = !IsAutoPlayEnabled;
-            if (IsAutoPlayEnabled) IsRepeatEnabled = false;
+        }
+
+        [RelayCommand]
+        private void ToggleRandom()
+        {
+            IsRandomEnabled = !IsRandomEnabled;
+            if (SelectedTrack != null)
+            {
+                _queue = BuildQueue(SelectedTrack);
+                _queueIndex = 0;
+            }
         }
 
         [RelayCommand]
@@ -1258,7 +1263,7 @@ namespace ReOSUnance.ViewModels
             List<Track> source = _allTracks.Count > 0 ? _allTracks.ToList() : Tracks.ToList();
             if (source.Count == 0) return new List<Track> { start };
 
-            if (!IsShuffleEnabled)
+            if (!IsRandomEnabled)
             {
                 List<Track> ordered = source
                     .OrderBy(t => t.DisplayTitle, StringComparer.OrdinalIgnoreCase)

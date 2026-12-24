@@ -2,6 +2,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using FlyleafLib;
 using FlyleafLib.MediaPlayer;
 using ReOSUnance.ViewModels;
@@ -27,6 +28,12 @@ namespace ReOSUnance.Views
             try
             {
                 EnsureEngineStarted();
+                if (!_engineStarted)
+                {
+                    LogVideo("engine not started; video background disabled");
+                    return;
+                }
+
                 _videoPlayer = new Player();
                 try { _videoPlayer.Config.Audio.VolumeMax = 0; } catch { }
                 videoHost.Player = _videoPlayer;
@@ -186,8 +193,29 @@ namespace ReOSUnance.Views
             }
             catch { }
         }
+
+        private void Slider_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (sender is not Slider slider) return;
+            Track? track = slider.Template.FindName("PART_Track", slider) as Track;
+            if (track == null) return;
+            if (track.Thumb?.IsMouseOver == true) return;
+
+            Point pt = e.GetPosition(track);
+            double newValue = track.ValueFromPoint(pt);
+            if (double.IsNaN(newValue) || double.IsInfinity(newValue)) return;
+
+            slider.Value = Math.Clamp(newValue, slider.Minimum, slider.Maximum);
+            e.Handled = true;
+            track.Thumb?.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(e.MouseDevice, e.Timestamp, System.Windows.Input.MouseButton.Left)
+            {
+                RoutedEvent = UIElement.MouseLeftButtonDownEvent,
+                Source = e.Source
+            });
+        }
     }
 }
+
 
 
 

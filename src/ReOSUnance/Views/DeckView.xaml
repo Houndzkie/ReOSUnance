@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:fl="clr-namespace:FlyleafLib.Controls.WPF;assembly=FlyleafLib.Controls.WPF"
+             xmlns:fl="clr-namespace:FlyleafLib.Controls.WPF;assembly=FlyleafLib"
              mc:Ignorable="d"
              d:DesignHeight="700"
              d:DesignWidth="1100">
@@ -162,9 +162,9 @@
                             <BlurEffect Radius="16" />
                         </Image.Effect>
                     </Image>
-                    <fl:FlyleafME x:Name="videoHost"
-                                  Opacity="0.72"
-                                  Visibility="{Binding ShouldShowVideoBackground, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    <fl:FlyleafHost x:Name="videoHost"
+                                    Opacity="0.72"
+                                    Visibility="{Binding ShouldShowVideoBackground, Converter={StaticResource BoolToVisibilityConverter}}" />
                     <Rectangle>
                         <Rectangle.Fill>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -297,7 +297,7 @@
                                 Maximum="12"
                                 TickFrequency="1"
                                 IsSnapToTickEnabled="False"
-                                Value="{Binding PitchSemitones, Mode=TwoWay}" />
+                                Value="{Binding PitchSemitones, Mode=TwoWay}"  PreviewMouseLeftButtonDown="Slider_PreviewMouseLeftButtonDown"/>
                     </StackPanel>
 
                     <StackPanel Grid.Row="0" Grid.Column="1" Margin="16,0,0,8">
@@ -310,7 +310,7 @@
                         <Slider x:Name="sliderTempo"
                                 Minimum="0.5"
                                 Maximum="2.0"
-                                Value="{Binding Tempo, Mode=TwoWay}" />
+                                Value="{Binding Tempo, Mode=TwoWay}"  PreviewMouseLeftButtonDown="Slider_PreviewMouseLeftButtonDown"/>
                     </StackPanel>
 
                     <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,16,8">
@@ -323,7 +323,7 @@
                         <Slider x:Name="sliderPunch"
                                 Minimum="0"
                                 Maximum="100"
-                                Value="{Binding PunchPercent, Mode=TwoWay}" />
+                                Value="{Binding PunchPercent, Mode=TwoWay}"  PreviewMouseLeftButtonDown="Slider_PreviewMouseLeftButtonDown"/>
                     </StackPanel>
 
                     <StackPanel Grid.Row="1" Grid.Column="1" Margin="16,0,0,8">
@@ -336,7 +336,7 @@
                         <Slider x:Name="sliderReverb"
                                 Minimum="0"
                                 Maximum="100"
-                                Value="{Binding ReverbMixPercent, Mode=TwoWay}" />
+                                Value="{Binding ReverbMixPercent, Mode=TwoWay}"  PreviewMouseLeftButtonDown="Slider_PreviewMouseLeftButtonDown"/>
                     </StackPanel>
 
                     <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,2,0,0">
@@ -387,6 +387,7 @@
         </Grid>
     </Grid>
 </UserControl>
+
 
 
 

@@ -187,26 +187,29 @@
 
                 <!-- Controls / seek -->
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="24,0">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
                         <Button x:Name="buttonSeekPreview"
                                 Content="⏮ Preview"
                                 Command="{Binding Deck.SeekToPreviewCommand}"
                                 Margin="0,0,8,0"
-                                Padding="10,8" />
+                                Padding="10,8"
+                                ToolTip="Jump to preview point" />
                         <Button Command="{Binding Deck.PreviousTrackCommand}" Margin="0,0,6,0" Padding="10,8" Content="⏮" ToolTip="Previous" />
-                                                <Button x:Name="buttonPlayPause"
+                        <Button x:Name="buttonPlayPause"
                                 Content="{Binding Deck.PlayPauseButtonText}"
                                 Command="{Binding Deck.PlayPauseCommand}"
                                 Margin="0,0,6,0"
                                 Padding="20,10"
                                 FontSize="18"
                                 FontWeight="Bold"
-                                Style="{StaticResource AccentButtonStyle}" /><Button Command="{Binding Deck.NextTrackCommand}" Margin="0,0,8,0" Padding="10,8" Content="⏭" ToolTip="Next" />
-                        <Button Command="{Binding Deck.ToggleShuffleCommand}" Margin="0,0,6,0" Padding="10,8" Content="Shuffle" ToolTip="Shuffle (random order)">
+                                Style="{StaticResource AccentButtonStyle}"
+                                ToolTip="Play / Pause" />
+                        <Button Command="{Binding Deck.NextTrackCommand}" Margin="0,0,8,0" Padding="10,8" Content="⏭" ToolTip="Next" />
+                        <Button Command="{Binding Deck.ToggleRandomCommand}" Margin="0,0,6,0" Padding="10,8" Content="🔀" ToolTip="Random: play next track randomly">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Deck.IsShuffleEnabled}" Value="True">
+                                        <DataTrigger Binding="{Binding Deck.IsRandomEnabled}" Value="True">
                                             <Setter Property="Background" Value="{StaticResource BrushAccent}" />
                                             <Setter Property="Foreground" Value="White" />
                                         </DataTrigger>
@@ -214,11 +217,11 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Command="{Binding Deck.ToggleRepeatCommand}" Margin="0,0,6,0" Padding="10,8" Content="Repeat" ToolTip="Repeat">
+                        <Button Command="{Binding Deck.ToggleLoopCommand}" Margin="0,0,6,0" Padding="10,8" Content="🔁" ToolTip="Loop: repeat current track">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Deck.IsRepeatEnabled}" Value="True">
+                                        <DataTrigger Binding="{Binding Deck.IsLoopEnabled}" Value="True">
                                             <Setter Property="Background" Value="{StaticResource BrushAccent}" />
                                             <Setter Property="Foreground" Value="White" />
                                         </DataTrigger>
@@ -226,7 +229,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Command="{Binding Deck.ToggleAutoPlayCommand}" Margin="0,0,0,0" Padding="10,8" Content="Autoplay" ToolTip="Autoplay next track">
+                        <Button Command="{Binding Deck.ToggleAutoPlayCommand}" Margin="0,0,0,0" Padding="10,8" Content="⏭▶" ToolTip="Autoplay: play next track when current ends">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
@@ -238,8 +241,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                    </StackPanel>
-                    <Grid>
+                    </StackPanel><Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="52" />
                             <ColumnDefinition Width="*" />
@@ -284,7 +286,8 @@
                                 Maximum="1"
                                 SmallChange="0.01"
                                 LargeChange="0.1"
-                                Value="{Binding Deck.Volume, Mode=TwoWay}" />
+                                Value="{Binding Deck.Volume, Mode=TwoWay}"
+                                PreviewMouseLeftButtonDown="SliderVolume_PreviewMouseLeftButtonDown" />
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Right">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -310,5 +313,7 @@
         </Border>
     </Grid>
 </Window>
+
+
 
 
