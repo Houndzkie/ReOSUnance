@@ -159,10 +159,16 @@ namespace ReOSUnance.ViewModels
             SelectedTrack != null && !IsApplying && !IsCurrentPresetSameAsApplied;
 
         private bool IsCurrentPresetSameAsApplied =>
-            SelectedTrack?.IsModified == true
-            && Math.Abs(PitchSemitones - _appliedPitch) < 0.01
-            && Math.Abs(Tempo - _appliedTempo) < 0.01
-            && Math.Abs(PunchPercent - _appliedPunch) < 0.01;
+            Math.Abs(PitchSemitones - _appliedPitch) < 0.01
+            && Math.Abs(Tempo - _appliedTempo) < 0.001
+            && Math.Abs(PunchPercent - _appliedPunch) < 0.01
+            && Math.Abs(ReverbMixPercent - _appliedReverb) < 0.01;
+
+        private static bool IsOriginalPresetValues(double pitch, double tempo, double punch, double reverb) =>
+            Math.Abs(pitch) < 0.01
+            && Math.Abs(tempo - 1.0) < 0.001
+            && Math.Abs(punch) < 0.01
+            && Math.Abs(reverb) < 0.01;
 
         partial void OnIsApplyingChanged(bool value)
         {
@@ -1006,6 +1012,20 @@ namespace ReOSUnance.ViewModels
                 ReverbMixPercent = ReverbMixPercent,
                 IsBuiltIn = false
             };
+
+            // If user sets sliders back to original on a modified track, restore the real original file.
+            if (track.IsModified && IsOriginalPresetValues(preset.PitchSemitones, preset.Tempo, preset.PunchPercent, preset.ReverbMixPercent))
+            {
+                await RestoreSelectedTrackAsync();
+                return;
+            }
+
+            // No-op for unmodified tracks already at original.
+            if (!track.IsModified && IsOriginalPresetValues(preset.PitchSemitones, preset.Tempo, preset.PunchPercent, preset.ReverbMixPercent))
+            {
+                ActionStatusMessage = "Track is already at original settings.";
+                return;
+            }
 
             bool proceed = true;
             while (proceed)
