@@ -47,7 +47,15 @@ namespace ReOSUnance.Services
             }
             string vaultPath = Path.Combine(vaultDir, "original" + extension);
 
-            // Copy original to vault (only first time / or if missing).
+            // No valid DB record at this point.
+            // If a vault file exists but DB record is missing, it's orphaned/untrusted (may be a modified file from a previous bad state).
+            // When the track is not marked modified, treat current file as the original baseline and refresh the backup.
+            if (File.Exists(vaultPath) && !track.IsModified)
+            {
+                try { File.Delete(vaultPath); } catch { /* best effort; copy below may fail and surface */ }
+            }
+
+            // Copy original to vault (first time / or recreated after orphan cleanup).
             if (!File.Exists(vaultPath))
             {
                 File.Copy(sourceAudioPath, vaultPath, overwrite: false);
