@@ -650,49 +650,108 @@ namespace ReOSUnance.ViewModels
 
         private async Task RefreshAppliedPresetStateAsync(Track? track)
         {
-            if (track == null || !track.IsModified)
+            if (track == null)
             {
-                _appliedPresetName = string.Empty;
-                _appliedPitch = 0;
-                _appliedTempo = 1.0;
-                _appliedPunch = 0;
-                _appliedReverb = 0;
-                OnPropertyChanged(nameof(CanApplyCurrentPreset));
+                ApplyStateToUi(string.Empty, 0, 1.0, 0, 0);
                 return;
             }
 
             string key = GetTrackKey(track);
             try
             {
-                ModifiedTrackRecord? record = await _databaseService.GetModifiedTrackAsync(track.FolderPath, track.AudioFilename);
+                string presetName = string.Empty;
+                double pitch = 0;
+                double tempo = 1.0;
+                double punch = 0;
+                double reverb = 0;
+
+                if (track.IsModified)
+                {
+                    ModifiedTrackRecord? record = await _databaseService.GetModifiedTrackAsync(track.FolderPath, track.AudioFilename);
+                    if (SelectedTrack == null || !string.Equals(GetTrackKey(SelectedTrack), key, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return;
+                    }
+
+                    if (record != null)
+                    {
+                        presetName = record.PresetName ?? string.Empty;
+                        pitch = record.PitchSemitones;
+                        tempo = record.Tempo;
+                        punch = record.PunchPercent;
+                        reverb = 0; // not stored in ModifiedTrackRecord
+
+                        AudioPreset? matchedPreset = Presets.FirstOrDefault(p => string.Equals(p.Name, presetName, StringComparison.OrdinalIgnoreCase));
+                        if (matchedPreset != null
+                            && Math.Abs(matchedPreset.PitchSemitones - pitch) < 0.01
+                            && Math.Abs(matchedPreset.Tempo - tempo) < 0.001
+                            && Math.Abs(matchedPreset.PunchPercent - punch) < 0.01)
+                        {
+                            reverb = matchedPreset.ReverbMixPercent;
+                        }
+                    }
+                    else
+                    {
+                        presetName = track.ActivePresetName ?? string.Empty;
+                    }
+                }
+
                 if (SelectedTrack == null || !string.Equals(GetTrackKey(SelectedTrack), key, StringComparison.OrdinalIgnoreCase))
                 {
                     return;
                 }
 
-                if (record == null)
-                {
-                    _appliedPresetName = track.ActivePresetName ?? string.Empty;
-                    _appliedPitch = 0;
-                    _appliedTempo = 1.0;
-                    _appliedPunch = 0;
-                    _appliedReverb = 0;
-                }
-                else
-                {
-                    _appliedPresetName = record.PresetName ?? string.Empty;
-                    _appliedPitch = record.PitchSemitones;
-                    _appliedTempo = record.Tempo;
-                    _appliedPunch = record.PunchPercent;
-                    _appliedReverb = 0;
-                }
-
-                OnPropertyChanged(nameof(CanApplyCurrentPreset));
+                ApplyStateToUi(presetName, pitch, tempo, punch, reverb);
             }
             catch
             {
                 // Keep UI responsive; apply button will still work.
             }
+        }
+
+        private void ApplyStateToUi(string presetName, double pitch, double tempo, double punch, double reverb)
+        {
+            _appliedPresetName = presetName ?? string.Empty;
+            _appliedPitch = pitch;
+            _appliedTempo = tempo;
+            _appliedPunch = punch;
+            _appliedReverb = reverb;
+
+            _isApplyingPreset = true;
+            _suppressSliderEvents = true;
+
+            PitchSemitones = pitch;
+            Tempo = tempo;
+            PunchPercent = punch;
+            ReverbMixPercent = reverb;
+
+            AudioPreset? matching = null;
+            if (!string.IsNullOrWhiteSpace(_appliedPresetName))
+            {
+                matching = Presets.FirstOrDefault(p => string.Equals(p.Name, _appliedPresetName, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (matching == null)
+            {
+                matching = Presets.FirstOrDefault(p =>
+                    Math.Abs(p.PitchSemitones - pitch) < 0.01 &&
+                    Math.Abs(p.Tempo - tempo) < 0.001 &&
+                    Math.Abs(p.PunchPercent - punch) < 0.01 &&
+                    Math.Abs(p.ReverbMixPercent - reverb) < 0.01);
+            }
+
+            if (matching == null && Math.Abs(pitch) < 0.01 && Math.Abs(tempo - 1.0) < 0.001 && Math.Abs(punch) < 0.01 && Math.Abs(reverb) < 0.01)
+            {
+                matching = Presets.FirstOrDefault(p => string.Equals(p.Name, "Original", StringComparison.OrdinalIgnoreCase));
+            }
+
+            SelectedPreset = matching;
+
+            _suppressSliderEvents = false;
+            _isApplyingPreset = false;
+
+            ApplyDspToPlayer();
+            OnPropertyChanged(nameof(CanApplyCurrentPreset));
         }
 
         private void ApplyPresetToAudio(AudioPreset? preset)
